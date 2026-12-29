@@ -6,6 +6,7 @@
  * daftar Rapat Aktif/Mendatang, serta pengingat SOP Izin WA KKN.
  */
 
+import { QrCode } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { MonthlyRotgReportPayload } from '@/app/api/reports/monthly-rotg/route';
@@ -91,7 +92,7 @@ export default function DashboardHomePage() {
             href="/checkin"
             className="inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-400 px-6 py-4 text-base font-extrabold text-slate-950 shadow-lg transition hover:bg-teal-300 active:scale-[0.98]"
           >
-            <span className="text-xl">📷</span>
+            <QrCode className="h-5 w-5" strokeWidth={2.2} />
             <span>Scan QR Presensi</span>
           </Link>
         </div>
