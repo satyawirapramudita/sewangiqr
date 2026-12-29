@@ -1,0 +1,39 @@
+/**
+ * @fileoverview Web App Manifest (PWA) Next.js 16.5 untuk Sewangi QR.
+ * Memastikan shortcut Home Screen Android & iPhone selalu membuka `/dashboard`
+ * dalam tampilan standalone (full-screen seperti aplikasi native).
+ */
+
+import type { MetadataRoute } from 'next';
+
+/**
+ * Mengembalikan konfigurasi Web App Manifest untuk instalasi shortcut HP.
+ * @returns Objek MetadataRoute.Manifest.
+ */
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: 'Sewangi QR — Presensi Tim KKN',
+    short_name: 'Sewangi QR',
+    description:
+      'Aplikasi presensi QR dinamis mobile-first untuk tim KKN dengan perhitungan ROTG otomatis dan rekap Google Sheets.',
+    start_url: '/dashboard',
+    scope: '/',
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#f8fafc',
+    theme_color: '#0f172a',
+    icons: [
+      {
+        src: '/apple-icon.png',
+        sizes: '180x180',
+        type: 'image/png',
+      },
+      {
+        src: '/icon.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'any',
+      },
+    ],
+  };
+}

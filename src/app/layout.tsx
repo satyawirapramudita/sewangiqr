@@ -22,6 +22,11 @@ export const metadata: Metadata = {
   title: 'Sewangi QR — Presensi QR Dinamis & ROTG Tim KKN',
   description:
     'Aplikasi web presensi QR dinamis mobile-first untuk tim KKN dengan perhitungan ROTG otomatis, rekap Google Sheets, dan pelunasan iuran Bendahara.',
+  appleWebApp: {
+    capable: true,
+    title: 'Sewangi QR',
+    statusBarStyle: 'default',
+  },
 };
 
 export const viewport: Viewport = {
