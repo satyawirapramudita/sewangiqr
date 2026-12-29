@@ -5,6 +5,21 @@
 
 export type UserRole = 'ADMIN_PSDM' | 'BENDAHARA' | 'MEMBER';
 
+/**
+ * Daftar resmi divisi tim KKN untuk dropdown pendaftaran & pembuatan akun.
+ */
+export const KKN_DIVISIONS = [
+  'Kormanit',
+  'SHE',
+  'Sekretaris',
+  'Bendahara',
+  'DDD',
+  'Humpub',
+  'PSDM',
+  'Lokotrans',
+  'Sponsorship',
+] as const;
+
 export type SessionStatus = 'SCHEDULED' | 'EARLY_CHECKIN' | 'ACTIVE' | 'CLOSED';
 
 export type AttendanceStatus =

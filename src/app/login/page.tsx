@@ -9,6 +9,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
+import { KKN_DIVISIONS } from '@/lib/domain/types';
 
 /**
  * Memastikan path redirect aman (hanya path internal diawali satu `/`, cegah Open Redirect).
@@ -40,7 +41,7 @@ function LoginFormContent() {
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [division, setDivision] = useState('');
+  const [division, setDivision] = useState<string>(KKN_DIVISIONS[0]);
   const [inviteCode, setInviteCode] = useState('');
   const [regPassword, setRegPassword] = useState('');
 
@@ -254,15 +255,19 @@ function LoginFormContent() {
               <label htmlFor="reg-div" className="mb-1 block text-xs font-semibold text-slate-700">
                 Divisi
               </label>
-              <input
+              <select
                 id="reg-div"
-                type="text"
                 required
                 value={division}
                 onChange={(e) => setDivision(e.target.value)}
-                placeholder="PDD / Acara / PSDM"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
-              />
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              >
+                {KKN_DIVISIONS.map((div) => (
+                  <option key={div} value={div}>
+                    {div}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

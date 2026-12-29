@@ -156,6 +156,10 @@ export const adminUpdateMemberSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+export const adminDeleteMemberSchema = z.object({
+  userId: z.string().uuid('ID anggota tidak valid.'),
+});
+
 export const adminOrgSettingsSchema = z.object({
   teamName: sanitizedText(2, 100, 'Nama Tim KKN'),
   inviteEnabled: z.boolean(),

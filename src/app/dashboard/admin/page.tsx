@@ -6,9 +6,10 @@
  * rotasi Kode Undangan Tim, aturan default fallback ROTG, serta Global Re-Sync Google Sheets.
  */
 
+import { Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { SafeOrgSettingsData } from '@/app/api/admin/settings/route';
-import type { ProfileRow, UserRole } from '@/lib/domain/types';
+import { KKN_DIVISIONS, type ProfileRow, type UserRole } from '@/lib/domain/types';
 
 /**
  * Halaman Konsol Administrasi Divisi PSDM.
@@ -26,7 +27,7 @@ export default function AdminPsdmConsolePage() {
   const [newFullName, setNewFullName] = useState('');
   const [newUsername, setNewUsername] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newDivision, setNewDivision] = useState('Umum');
+  const [newDivision, setNewDivision] = useState<string>(KKN_DIVISIONS[0]);
   const [newRole, setNewRole] = useState<UserRole>('MEMBER');
   const [newPassword, setNewPassword] = useState('');
 
@@ -134,6 +135,38 @@ export default function AdminPsdmConsolePage() {
       }
       setBanner({ tone: 'ok', text: 'Data anggota berhasil diperbarui.' });
       await loadAdminData();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /**
+   * Menghapus akun anggota secara permanen setelah konfirmasi Admin PSDM.
+   * @param member - Baris profil anggota yang akan dihapus.
+   */
+  async function handleDeleteMember(member: ProfileRow) {
+    const confirmed = window.confirm(
+      `Hapus akun "${member.full_name}" (@${member.username}) secara permanen?\n\nRiwayat presensi milik akun ini akan ikut terhapus dan tindakan tidak dapat dibatalkan.`
+    );
+    if (!confirmed) return;
+
+    setBusy(true);
+    setBanner(null);
+    try {
+      const res = await fetch('/api/admin/members', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: member.id }),
+      });
+      const json = (await res.json()) as { success: boolean; error?: { message: string } };
+      if (!res.ok || !json.success) {
+        setBanner({ tone: 'err', text: json.error?.message ?? 'Gagal menghapus akun.' });
+        return;
+      }
+      setBanner({ tone: 'ok', text: `Akun ${member.full_name} berhasil dihapus.` });
+      await loadAdminData();
+    } catch {
+      setBanner({ tone: 'err', text: 'Gagal terhubung ke server saat menghapus akun.' });
     } finally {
       setBusy(false);
     }
@@ -406,14 +439,19 @@ export default function AdminPsdmConsolePage() {
             placeholder="email@kkn.id"
             className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
           />
-          <input
-            type="text"
+          <select
             required
             value={newDivision}
             onChange={(e) => setNewDivision(e.target.value)}
-            placeholder="Divisi (misal: Bendahara / PDD)"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
-          />
+            aria-label="Pilih Divisi"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+          >
+            {KKN_DIVISIONS.map((div) => (
+              <option key={div} value={div}>
+                Divisi: {div}
+              </option>
+            ))}
+          </select>
           <select
             value={newRole}
             onChange={(e) => setNewRole(e.target.value as UserRole)}
@@ -459,6 +497,7 @@ export default function AdminPsdmConsolePage() {
                 <th className="px-4 py-3">Divisi</th>
                 <th className="px-4 py-3">Peran (RBAC)</th>
                 <th className="px-4 py-3 text-center">Status Akun</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -495,6 +534,17 @@ export default function AdminPsdmConsolePage() {
                       }`}
                     >
                       {m.is_active ? 'Aktif' : 'Nonaktif'}
+                    </button>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleDeleteMember(m)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+                      <span>Hapus</span>
                     </button>
                   </td>
                 </tr>

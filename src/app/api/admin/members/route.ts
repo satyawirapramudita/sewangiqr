@@ -7,7 +7,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type { ApiResponse, ProfileRow } from '@/lib/domain/types';
 import { handleApiRouteError, HttpApiError, requirePsdmAdmin } from '@/lib/server/auth-guard';
 import { createSupabaseAdminClient, recordAuditLog } from '@/lib/server/supabase-server';
-import { adminCreateMemberSchema, adminUpdateMemberSchema } from '@/lib/validation/schemas';
+import {
+  adminCreateMemberSchema,
+  adminDeleteMemberSchema,
+  adminUpdateMemberSchema,
+} from '@/lib/validation/schemas';
 
 /**
  * Mengambil seluruh daftar profil anggota KKN.
@@ -120,5 +124,68 @@ export async function PATCH(request: NextRequest): Promise<NextResponse<ApiRespo
     return NextResponse.json({ success: true, data: updated });
   } catch (err) {
     return handleApiRouteError(err, 'PATCH /api/admin/members');
+  }
+}
+
+/**
+ * Menghapus akun anggota secara permanen (Auth + Profile) khusus Admin PSDM.
+ * Sesi rapat yang pernah dibuat akun tersebut dialihkan kepemilikannya ke Admin PSDM.
+ * @param request - NextRequest payload `adminDeleteMemberSchema`.
+ * @returns Respons JSON ID akun yang dihapus.
+ */
+export async function DELETE(
+  request: NextRequest
+): Promise<NextResponse<ApiResponse<{ deletedUserId: string }>>> {
+  try {
+    const actor = await requirePsdmAdmin();
+    const parsed = adminDeleteMemberSchema.parse(await request.json());
+
+    if (parsed.userId === actor.userId) {
+      throw new HttpApiError(400, 'CANNOT_DELETE_SELF', 'Tidak dapat menghapus akun sendiri.');
+    }
+
+    const admin = createSupabaseAdminClient();
+    const { data: target } = await admin
+      .from('profiles')
+      .select('id, username, email, full_name')
+      .eq('id', parsed.userId)
+      .maybeSingle<Pick<ProfileRow, 'id' | 'username' | 'email' | 'full_name'>>();
+    if (!target) {
+      throw new HttpApiError(404, 'MEMBER_NOT_FOUND', 'Akun anggota tidak ditemukan.');
+    }
+
+    // Alihkan kepemilikan sesi rapat yang dibuat akun ini ke Admin PSDM agar riwayat rapat tetap aman
+    const { error: reassignErr } = await admin
+      .from('attendance_sessions')
+      .update({ created_by: actor.userId })
+      .eq('created_by', parsed.userId);
+    if (reassignErr) throw new Error(`Gagal mengalihkan sesi rapat: ${reassignErr.message}`);
+
+    // Hapus catatan kehadiran akun tersebut sebelum menghapus user (FK ON DELETE RESTRICT)
+    const { error: recDelErr } = await admin
+      .from('attendance_records')
+      .delete()
+      .eq('user_id', parsed.userId);
+    if (recDelErr) throw new Error(`Gagal menghapus catatan kehadiran: ${recDelErr.message}`);
+
+    // Hapus user dari Supabase Auth (otomatis cascade ke public.profiles & monthly_dues_payments)
+    const { error: authDelErr } = await admin.auth.admin.deleteUser(parsed.userId);
+    if (authDelErr) throw new Error(`Gagal menghapus akun Auth: ${authDelErr.message}`);
+
+    await recordAuditLog({
+      actorId: actor.userId,
+      action: 'ADMIN_DELETE_MEMBER',
+      targetType: 'PROFILE',
+      targetId: parsed.userId,
+      metadata: {
+        deletedUsername: target.username,
+        deletedEmail: target.email,
+        deletedFullName: target.full_name,
+      },
+    });
+
+    return NextResponse.json({ success: true, data: { deletedUserId: parsed.userId } });
+  } catch (err) {
+    return handleApiRouteError(err, 'DELETE /api/admin/members');
   }
 }
