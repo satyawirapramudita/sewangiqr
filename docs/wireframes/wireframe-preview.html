@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI/UX Wireframe v2.0 — QR-Wanci (HTML + Inline CSS | 4 Peran)</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: #f1f5f9; color: #0f172a; line-height: 1.5;">
+
+  <div style="background-color: #0f172a; color: #ffffff; padding: 16px 24px; border-bottom: 3px solid #2563eb;">
+    <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #93c5fd; font-weight: 700;">IEEE 1016 v2.0 • Mobile-First + Projector • HTML + Inline CSS</div>
+        <div style="font-size: 19px; font-weight: 800;">QR-Wanci — Wireframe 4 Peran (Publik, Anggota, Bendahara, Admin PSDM)</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background-color: #ffffff; border-bottom: 1px solid #cbd5e1; position: sticky; top: 0; z-index: 20;">
+    <div style="max-width: 1160px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 8px;">
+      <button id="t-1" onclick="go(1)" style="cursor: pointer; padding: 7px 13px; border-radius: 8px; border: 1px solid #2563eb; background-color: #2563eb; color: #ffffff; font-size: 12.5px; font-weight: 700;">1. Landing &amp; Proyektor QR</button>
+      <button id="t-2" onclick="go(2)" style="cursor: pointer; padding: 7px 13px; border-radius: 8px; border: 1px solid #cbd5e1; background-color: #f8fafc; color: #334155; font-size: 12.5px; font-weight: 700;">2. Mobile Home &amp; Scan HP</button>
+      <button id="t-3" onclick="go(3)" style="cursor: pointer; padding: 7px 13px; border-radius: 8px; border: 1px solid #cbd5e1; background-color: #f8fafc; color: #334155; font-size: 12.5px; font-weight: 700;">3. Host 3-Step &amp; Izin</button>
+      <button id="t-4" onclick="go(4)" style="cursor: pointer; padding: 7px 13px; border-radius: 8px; border: 1px solid #cbd5e1; background-color: #f8fafc; color: #334155; font-size: 12.5px; font-weight: 700;">4. Bendahara (Toggle Lunas)</button>
+      <button id="t-5" onclick="go(5)" style="cursor: pointer; padding: 7px 13px; border-radius: 8px; border: 1px solid #cbd5e1; background-color: #f8fafc; color: #334155; font-size: 12.5px; font-weight: 700;">5. Admin PSDM &amp; Sheets</button>
+    </div>
+  </div>
+
+  <div style="max-width: 1160px; margin: 24px auto; padding: 0 24px 40px 24px;">
+    <!-- TAB 1 -->
+    <div id="p-1" style="display: block;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px;">
+        <div style="background-color: #ffffff; border: 2px dashed #94a3b8; border-radius: 14px; padding: 24px; text-align: center;">
+          <div style="font-size: 11px; font-weight: 800; color: #2563eb; margin-bottom: 10px;">LANDING PUBLIK `/` — 2 AKSI UTAMA</div>
+          <h2 style="margin: 0 0 8px 0; font-size: 20px;">QR-Wanci • Tim KKN</h2>
+          <p style="margin: 0 0 18px 0; font-size: 12.5px; color: #475569;">Masukkan Kode 4–6 Digit (atau tekan Generated Link) untuk tampilkan Dynamic QR, atau masuk akun anggota.</p>
+          <div style="padding: 12px; border: 2px solid #2563eb; border-radius: 10px; font-size: 22px; font-weight: 900; letter-spacing: 6px; margin-bottom: 12px;">482910</div>
+          <div style="background-color: #2563eb; color: #ffffff; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 13px; margin-bottom: 10px;">1. Buka Layar Room QR &rarr;</div>
+          <div style="background-color: #0f172a; color: #ffffff; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 13px;">2. Masuk / Daftar Akun Anggota</div>
+        </div>
+
+        <div style="background-color: #0f172a; color: #ffffff; border-radius: 14px; padding: 24px; text-align: center;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 11px;">
+            <span style="background-color: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-weight: 800;">RAPAT BERLANGSUNG</span>
+            <span style="background-color: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 999px; font-weight: 800;">LIVE ROTG: Rp 5.000</span>
+          </div>
+          <div style="font-size: 17px; font-weight: 800; margin-bottom: 12px;">Rapat Pleno Mingguan #2 (482910)</div>
+          <div style="width: 150px; height: 150px; margin: 0 auto 12px auto; background-color: #ffffff; color: #0f172a; border: 4px solid #38bdf8; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900;">[QR DINAMIS ~20s]</div>
+          <div style="font-size: 12px; color: #93c5fd;">Scan wajib via HP • Mulai Aktual: 15:05 WIB</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div id="p-2" style="display: none;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 24px;">
+        <div style="width: 330px; background-color: #ffffff; border: 4px solid #0f172a; border-radius: 28px; overflow: hidden;">
+          <div style="padding: 18px;">
+            <div style="font-size: 11px; color: #64748b; font-weight: 700;">MOBILE HOME (SETELAH LOGIN)</div>
+            <div style="font-size: 17px; font-weight: 900; margin: 4px 0 14px 0;">Halo, Rizky Ramadhan</div>
+            <div style="background-color: #2563eb; color: #ffffff; border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 14px;">
+              <div style="font-size: 16px; font-weight: 900;">&#128247; Scan QR Presensi</div>
+              <div style="font-size: 11px; color: #bfdbfe; margin-top: 3px;">Wajib scan langsung dari kamera HP</div>
+            </div>
+            <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 11px; font-weight: 800; color: #b45309;">DENDA BULAN INI</div>
+                <div style="font-size: 20px; font-weight: 900;">Rp 25.000</div>
+              </div>
+              <span style="background-color: #ffe4e6; color: #9f1239; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;">BELUM LUNAS</span>
+            </div>
+          </div>
+          <div style="border-top: 1px solid #e2e8f0; padding: 10px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 11px; font-weight: 800;">
+            <span style="color: #2563eb;">Beranda</span><span style="color: #64748b;">Denda</span><span style="color: #64748b;">Rapat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3 -->
+    <div id="p-3" style="display: none;">
+      <div style="background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 20px; max-width: 520px; margin: 0 auto;">
+        <h3 style="margin: 0 0 6px 0; font-size: 17px;">Cockpit Host Rapat (Anggota / PSDM)</h3>
+        <p style="margin: 0 0 14px 0; font-size: 12.5px; color: #475569;">Kontrol manual 3-langkah &amp; penetapan Izin (Rp 0) berdasarkan bukti grup WA.</p>
+        <div style="display: grid; gap: 10px; font-size: 13px;">
+          <div style="padding: 10px 14px; background-color: #0d9488; color: #ffffff; border-radius: 10px; font-weight: 700;">1. Buka Early Check-in Manual (QR Aktif, ROTG Rp 0)</div>
+          <div style="padding: 10px 14px; background-color: #2563eb; color: #ffffff; border-radius: 10px; font-weight: 700;">2. Mulai Rapat Sekarang (Patokan Hitung ROTG)</div>
+          <div style="padding: 10px 14px; background-color: #e11d48; color: #ffffff; border-radius: 10px; font-weight: 700;">3. Tutup Presensi Manual</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: BENDAHARA -->
+    <div id="p-4" style="display: none;">
+      <div style="background-color: #ffffff; border: 2px solid #f59e0b; border-radius: 14px; padding: 20px;">
+        <div style="font-size: 11px; font-weight: 800; color: #b45309; margin-bottom: 4px;">PERAN KHUSUS: BENDAHARA KKN (WEB-ONLY TOGGLE)</div>
+        <h3 style="margin: 0 0 6px 0; font-size: 18px;">Rekap Denda ROTG Desember 2026 &rarr; Tagihan Iuran Januari 2027</h3>
+        <p style="margin: 0 0 14px 0; font-size: 12.5px; color: #475569;">Klik toggle untuk menandai anggota yang sudah melunasi denda ROTG saat pembayaran iuran bulan berikutnya.</p>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+          <thead>
+            <tr style="background-color: #fffbeb; border-bottom: 1px solid #fde68a;">
+              <th style="padding: 10px 12px;">Anggota</th>
+              <th style="padding: 10px 12px;">Divisi</th>
+              <th style="padding: 10px 12px;">Denda Bulan Ini</th>
+              <th style="padding: 10px 12px;">Status Pembayaran</th>
+              <th style="padding: 10px 12px;">Aksi Bendahara</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 10px 12px; font-weight: 700;">Budi Santoso</td>
+              <td style="padding: 10px 12px;">Acara</td>
+              <td style="padding: 10px 12px; font-weight: 800; color: #b45309;">Rp 10.000</td>
+              <td style="padding: 10px 12px;"><span style="background-color: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 11.5px;">LUNAS &#10003;</span></td>
+              <td style="padding: 10px 12px;"><span style="padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 11.5px; font-weight: 700;">Tandai Belum Lunas</span></td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 12px; font-weight: 700;">Rizky Ramadhan</td>
+              <td style="padding: 10px 12px;">Logistik</td>
+              <td style="padding: 10px 12px; font-weight: 800; color: #b45309;">Rp 25.000</td>
+              <td style="padding: 10px 12px;"><span style="background-color: #ffe4e6; color: #9f1239; padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 11.5px;">BELUM LUNAS</span></td>
+              <td style="padding: 10px 12px;"><span style="padding: 5px 10px; background-color: #16a34a; color: #ffffff; border-radius: 8px; font-size: 11.5px; font-weight: 700;">Tandai LUNAS &#10003;</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5 -->
+    <div id="p-5" style="display: none;">
+      <div style="background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 20px;">
+        <h3 style="margin: 0 0 8px 0; font-size: 17px;">Konsol Admin PSDM &amp; Sinkronisasi Google Sheets (Per Sesi)</h3>
+        <p style="margin: 0; font-size: 13px; color: #475569;">Mengelola akun &amp; peran (<code>MEMBER</code>, <code>BENDAHARA</code>, <code>ADMIN_PSDM</code>), rotasi Kode Undangan Tim, aturan default fallback ROTG, dan tombol Re-Sync Outbox Google Spreadsheet.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function go(n) {
+      for (var i = 1; i <= 5; i++) {
+        document.getElementById('p-' + i).style.display = i === n ? 'block' : 'none';
+        var b = document.getElementById('t-' + i);
+        b.style.backgroundColor = i === n ? '#2563eb' : '#f8fafc';
+        b.style.borderColor = i === n ? '#2563eb' : '#cbd5e1';
+        b.style.color = i === n ? '#ffffff' : '#334155';
+      }
+    }
+  </script>
+</body>
+</html>

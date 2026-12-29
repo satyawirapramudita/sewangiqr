@@ -1,0 +1,202 @@
+'use client';
+
+/**
+ * @fileoverview Shell Navigasi Mobile-First (`AppShellNav`).
+ * Menampilkan Top Header di desktop & mobile, serta Bottom Navigation Bar ramah jempol di layar HP.
+ */
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import type { ProfileRow } from '@/lib/domain/types';
+import { getRoleBadge } from '@/lib/ui/formatters';
+
+interface AppShellNavProps {
+  profile: ProfileRow;
+  children: React.ReactNode;
+}
+
+/**
+ * Komponen tata letak navigasi utama bagi pengguna terautentikasi (Anggota, Bendahara, Admin PSDM).
+ * @param props - Profil pengguna aktif dan konten halaman.
+ * @returns Tata letak dengan header + bottom nav mobile.
+ */
+export function AppShellNav({ profile, children }: AppShellNavProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const roleBadge = getRoleBadge(profile.role);
+  const isAdmin = profile.role === 'ADMIN_PSDM';
+
+  const navItems = [
+    { href: '/dashboard', label: 'Beranda', icon: '🏠', matchExact: true },
+    { href: '/dashboard/sessions', label: 'Rapat', icon: '📅', matchExact: false },
+    {
+      href: '/dashboard/dues',
+      label: profile.role === 'BENDAHARA' ? 'Iuran & Lunas' : 'Denda',
+      icon: '💰',
+      matchExact: false,
+    },
+    ...(isAdmin
+      ? [{ href: '/dashboard/admin', label: 'Admin PSDM', icon: '🛡️', matchExact: false }]
+      : []),
+  ];
+
+  /**
+   * Memeriksa apakah link navigasi sedang aktif.
+   * @param href - Target path.
+   * @param matchExact - True jika hanya cocok persis.
+   * @returns Boolean aktif.
+   */
+  function isActive(href: string, matchExact: boolean): boolean {
+    if (matchExact) return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  /**
+   * Menghapus sesi login melalui POST `/api/auth/logout`.
+   */
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } finally {
+      router.replace('/login');
+      router.refresh();
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Top Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-4">
+            <Link href="/dashboard" className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-sm font-extrabold text-teal-400">
+                QR
+              </div>
+              <div className="leading-tight">
+                <p className="text-sm font-extrabold tracking-tight text-slate-900">QR-Wanci</p>
+                <p className="text-[11px] text-slate-500">{profile.division}</p>
+              </div>
+            </Link>
+
+            {/* Desktop Nav */}
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
+              {navItems.map((item) => {
+                const active = isActive(item.href, item.matchExact);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                      active
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <Link
+                href="/checkin"
+                className="ml-2 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-teal-500"
+              >
+                📷 Scan QR
+              </Link>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <div className="text-right">
+              <p className="max-w-[130px] truncate text-xs font-bold text-slate-900 sm:max-w-none">
+                {profile.full_name}
+              </p>
+              <span
+                className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${roleBadge.className}`}
+              >
+                {roleBadge.label}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+            >
+              {loggingOut ? '...' : 'Keluar'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="pb-safe-nav mx-auto max-w-6xl px-4 py-5 sm:px-6 md:pb-10">{children}</main>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Navigasi Bawah Mobile"
+        className="safe-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pt-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur md:hidden"
+      >
+        <div
+          className={`mx-auto grid max-w-md items-center gap-1 ${
+            isAdmin ? 'grid-cols-5' : 'grid-cols-4'
+          }`}
+        >
+          <Link
+            href="/dashboard"
+            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold ${
+              isActive('/dashboard', true) ? 'text-teal-700' : 'text-slate-500'
+            }`}
+          >
+            <span className="text-lg leading-none">🏠</span>
+            <span className="mt-1">Beranda</span>
+          </Link>
+
+          <Link
+            href="/checkin"
+            className="flex flex-col items-center rounded-xl bg-teal-600 py-1.5 text-[10px] font-bold text-white shadow-sm"
+          >
+            <span className="text-lg leading-none">📷</span>
+            <span className="mt-1">Scan QR</span>
+          </Link>
+
+          <Link
+            href="/dashboard/sessions"
+            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold ${
+              isActive('/dashboard/sessions', false) ? 'text-teal-700' : 'text-slate-500'
+            }`}
+          >
+            <span className="text-lg leading-none">📅</span>
+            <span className="mt-1">Rapat</span>
+          </Link>
+
+          <Link
+            href="/dashboard/dues"
+            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold ${
+              isActive('/dashboard/dues', false) ? 'text-teal-700' : 'text-slate-500'
+            }`}
+          >
+            <span className="text-lg leading-none">💰</span>
+            <span className="mt-1">{profile.role === 'BENDAHARA' ? 'Iuran' : 'Denda'}</span>
+          </Link>
+
+          {isAdmin && (
+            <Link
+              href="/dashboard/admin"
+              className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold ${
+                isActive('/dashboard/admin', false) ? 'text-indigo-700' : 'text-slate-500'
+              }`}
+            >
+              <span className="text-lg leading-none">🛡️</span>
+              <span className="mt-1">Admin</span>
+            </Link>
+          )}
+        </div>
+      </nav>
+    </div>
+  );
+}
