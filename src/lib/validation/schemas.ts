@@ -34,6 +34,18 @@ export const loginSchema = z.object({
     .max(128, 'Kata sandi terlalu panjang.'),
 });
 
+export const verifyLoginOtpSchema = z.object({
+  challengeId: z.string().uuid('ID verifikasi OTP tidak valid.'),
+  code: z
+    .string({ error: 'Kode verifikasi 4 digit wajib diisi.' })
+    .trim()
+    .regex(/^[0-9]{4}$/, 'Kode verifikasi harus berupa 4 digit angka.'),
+});
+
+export const resendLoginOtpSchema = z.object({
+  challengeId: z.string().uuid('ID verifikasi OTP tidak valid.'),
+});
+
 export const registerMemberSchema = z.object({
   fullName: sanitizedText(2, 120, 'Nama lengkap'),
   username: z

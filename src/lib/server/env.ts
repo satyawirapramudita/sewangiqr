@@ -21,6 +21,12 @@ export interface GoogleSheetsEnv {
   privateKey: string;
 }
 
+export interface SmtpEnv {
+  user: string;
+  pass: string;
+  fromName: string;
+}
+
 /**
  * Membaca variabel lingkungan publik Supabase dari `process.env`.
  * @returns Konfigurasi publik Supabase.
@@ -96,5 +102,23 @@ export function getGoogleSheetsEnvOrNull(): GoogleSheetsEnv | null {
     tabName,
     serviceAccountEmail,
     privateKey: rawPrivateKey.replace(/\\n/g, '\n'),
+  };
+}
+
+/**
+ * Membaca konfigurasi Gmail SMTP App Password untuk pengiriman Email OTP 4 digit.
+ * @returns Konfigurasi SmtpEnv atau `null` jika belum disetel.
+ */
+export function getSmtpEnvOrNull(): SmtpEnv | null {
+  const user = process.env.SMTP_USER?.trim();
+  const rawPass = process.env.SMTP_PASS?.trim();
+  const fromName = process.env.SMTP_FROM_NAME?.trim() || 'Sewangi QR';
+
+  if (!user || !rawPass) return null;
+  return {
+    user,
+    // Google App Password kadang ditempel dengan spasi ("abcd efgh ijkl mnop")
+    pass: rawPass.replace(/\s+/g, ''),
+    fromName,
   };
 }
