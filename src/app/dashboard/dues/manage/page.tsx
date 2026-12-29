@@ -6,8 +6,9 @@
  * `Tandai LUNAS` / `Batalkan Lunas`.
  */
 
+import { Search, X } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MonthlyRotgReportPayload } from '@/app/api/reports/monthly-rotg/route';
 import { formatMonthLabelId, formatRupiah } from '@/lib/ui/formatters';
 
@@ -20,7 +21,30 @@ export default function ManageDuesPage() {
   const [report, setReport] = useState<MonthlyRotgReportPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [togglingUserId, setTogglingUserId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [feedback, setFeedback] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+
+  const filteredMembers = useMemo(() => {
+    const list = report?.membersSummary ?? [];
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return list;
+
+    return list
+      .filter(
+        (m) =>
+          m.fullName.toLowerCase().includes(q) ||
+          m.division.toLowerCase().includes(q) ||
+          m.username.toLowerCase().includes(q)
+      )
+      .sort((a, b) => {
+        const aName = a.fullName.toLowerCase();
+        const bName = b.fullName.toLowerCase();
+        const aStarts = aName.startsWith(q) ? 0 : 1;
+        const bStarts = bName.startsWith(q) ? 0 : 1;
+        if (aStarts !== bStarts) return aStarts - bStarts;
+        return aName.localeCompare(bName, 'id');
+      });
+  }, [report?.membersSummary, searchQuery]);
 
   const loadReport = useCallback(async (monthParam?: string) => {
     setLoading(true);
@@ -217,21 +241,56 @@ export default function ManageDuesPage() {
 
           {/* Full Team Table + Bendahara Toggle */}
           <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-              <div>
-                <h2 className="text-sm font-extrabold text-slate-900">
-                  Rekap Denda Seluruh Anggota KKN
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Mode Bendahara aktif: klik tombol status untuk menandai LUNAS atau BELUM LUNAS.
-                </p>
+            <div className="space-y-3 border-b border-slate-100 px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-extrabold text-slate-900">
+                    Rekap Denda Seluruh Anggota KKN
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Mode Bendahara aktif: klik tombol status untuk menandai LUNAS atau BELUM LUNAS.
+                  </p>
+                </div>
+                <Link
+                  href="/dashboard/dues"
+                  className="text-xs font-bold text-teal-700 hover:underline"
+                >
+                  Lihat Denda Pribadi Saya →
+                </Link>
               </div>
-              <Link
-                href="/dashboard/dues"
-                className="text-xs font-bold text-teal-700 hover:underline"
-              >
-                Lihat Denda Pribadi Saya →
-              </Link>
+
+              {/* Live Instant Search Bar */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative flex-1 min-w-[220px]">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    strokeWidth={2}
+                  />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari nama anggota atau divisi..."
+                    aria-label="Cari anggota pada tabel rekap denda"
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-9 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Hapus pencarian"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+                {searchQuery.trim() && (
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    Menampilkan {filteredMembers.length} dari {report.membersSummary.length} anggota
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="overflow-x-auto">
@@ -251,7 +310,14 @@ export default function ManageDuesPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {report.membersSummary.map((m) => {
+                  {filteredMembers.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="px-4 py-8 text-center text-xs text-slate-400">
+                        Tidak ada anggota yang cocok dengan &ldquo;{searchQuery.trim()}&rdquo;.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredMembers.map((m) => {
                     const hasDues = m.totalRotgAmount > 0;
                     const busy = togglingUserId === m.userId;
                     return (
@@ -310,7 +376,7 @@ export default function ManageDuesPage() {
                         </td>
                       </tr>
                     );
-                  })}
+                  }))}
                 </tbody>
               </table>
             </div>
