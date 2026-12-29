@@ -4,11 +4,12 @@
 
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { buildPersistentAuthCookieOptions } from '@/lib/server/supabase-server';
 
 /**
  * Menyegarkan sesi SSR Supabase dan mengalihkan pengguna belum login dari `/dashboard/*`.
  * @param request - NextRequest masuk.
- * @returns NextResponse dengan cookie terbaru atau redirect ke `/login`.
+ * @returns NextResponse dengan cookie persisten terbaru atau redirect ke `/login`.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
@@ -27,7 +28,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       setAll: (list) => {
         for (const { name, value } of list) request.cookies.set(name, value);
         response = NextResponse.next({ request });
-        for (const { name, value, options } of list) response.cookies.set(name, value, options);
+        for (const { name, value, options } of list) {
+          response.cookies.set(name, value, buildPersistentAuthCookieOptions(value, options));
+        }
       },
     },
   });

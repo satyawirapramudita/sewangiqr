@@ -126,8 +126,7 @@ function LoginFormContent() {
         return;
       }
       setInfoMsg('Verifikasi berhasil! Mengarahkan ke dashboard...');
-      router.replace(redirectTarget);
-      router.refresh();
+      window.location.assign(redirectTarget);
     } catch {
       setErrorMsg('Gagal terhubung ke server saat verifikasi kode.');
     } finally {
@@ -194,8 +193,7 @@ function LoginFormContent() {
         return;
       }
       setInfoMsg('Akun berhasil dibuat! Mengarahkan ke halaman Anda...');
-      router.replace(redirectTarget);
-      router.refresh();
+      window.location.assign(redirectTarget);
     } catch {
       setErrorMsg('Gagal terhubung ke server. Coba lagi beberapa saat.');
     } finally {
