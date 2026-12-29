@@ -123,7 +123,7 @@ export default function SessionCockpitPage() {
     setBanner(null);
     try {
       const res = await fetch('/api/attendance/manual-status', {
-        method: 'POST',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId,
@@ -142,6 +142,8 @@ export default function SessionCockpitPage() {
       setTargetUserId('');
       setBanner({ tone: 'ok', text: `Status ${manualStatus} berhasil dicatat & disinkronkan.` });
       await loadDetail();
+    } catch {
+      setBanner({ tone: 'err', text: 'Gagal terhubung ke server saat menyimpan status.' });
     } finally {
       setBusyAction(null);
     }

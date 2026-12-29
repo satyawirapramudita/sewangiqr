@@ -55,7 +55,7 @@ export async function GET(): Promise<NextResponse<ApiResponse<SessionsListPayloa
       admin
         .from('attendance_sessions')
         .select('*')
-        .order('scheduled_start_at', { ascending: false })
+        .order('created_at', { ascending: false })
         .limit(60),
       admin.from('org_settings').select('*').eq('id', 1).maybeSingle<OrgSettingsRow>(),
       admin
