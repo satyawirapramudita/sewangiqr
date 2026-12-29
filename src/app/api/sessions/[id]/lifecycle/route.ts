@@ -6,6 +6,7 @@
 import { metric } from '@vercel/functions';
 import { NextResponse, type NextRequest } from 'next/server';
 import {
+  calculateAlphaRotg,
   calculateAttendanceRotg,
   deriveJakartaBillingPeriods,
 } from '@/lib/domain/rotg-calculator';
@@ -111,6 +112,55 @@ export async function POST(
           })
           .eq('id', r.id);
         await syncAttendanceRecordToSheets(r.id);
+      }
+    }
+
+    if (action === 'CLOSE_SESSION') {
+      const [{ data: activeProfiles }, { data: existingRecords }] = await Promise.all([
+        admin.from('profiles').select('id').eq('is_active', true),
+        admin.from('attendance_records').select('user_id').eq('session_id', session.id),
+      ]);
+
+      const recordedIds = new Set(
+        ((existingRecords ?? []) as { user_id: string }[]).map((r) => r.user_id)
+      );
+      const missingUserIds = ((activeProfiles ?? []) as { id: string }[])
+        .map((p) => p.id)
+        .filter((uid) => !recordedIds.has(uid));
+
+      if (missingUserIds.length > 0) {
+        const alphaRotg = calculateAlphaRotg({
+          enabled: updated.rotg_enabled,
+          graceMinutes: updated.grace_minutes,
+          intervalMinutes: updated.interval_minutes,
+          penaltyPerInterval: updated.penalty_per_interval,
+          maxPenalty: updated.max_penalty,
+        });
+
+        const rowsToInsert = missingUserIds.map((uid) => ({
+          session_id: session.id,
+          user_id: uid,
+          attendance_status: 'ALPHA' as const,
+          izin_type: null,
+          notes: 'Tidak melakukan presensi sebelum sesi ditutup',
+          checked_in_at: null,
+          late_minutes: 0,
+          rotg_amount: alphaRotg,
+          checkin_source: 'MANUAL_ALPHA' as const,
+          sync_status: 'PENDING' as const,
+          recorded_by: actor.userId,
+        }));
+
+        const { data: insertedAlphas } = await admin
+          .from('attendance_records')
+          .upsert(rowsToInsert, { onConflict: 'session_id,user_id', ignoreDuplicates: true })
+          .select('id');
+
+        await Promise.all(
+          ((insertedAlphas ?? []) as { id: string }[]).map((row) =>
+            syncAttendanceRecordToSheets(row.id)
+          )
+        );
       }
     }
 

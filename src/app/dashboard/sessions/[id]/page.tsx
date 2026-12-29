@@ -215,6 +215,8 @@ export default function SessionCockpitPage() {
 
   const { session, canManage, records, activeMembers } = detail;
   const statusBadge = getSessionStatusBadge(session.status);
+  const presentAndIzinRecords = records.filter((r) => r.attendance_status !== 'ALPHA');
+  const alphaRecords = records.filter((r) => r.attendance_status === 'ALPHA');
 
   return (
     <div className="space-y-5">
@@ -421,15 +423,18 @@ export default function SessionCockpitPage() {
         </form>
       )}
 
-      {/* Attendance Records Table */}
+      {/* Attendance Records Table (Hadir & Izin) */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-extrabold text-slate-900">
-            Daftar Kehadiran ({records.length} tercatat)
+            Daftar Kehadiran &amp; Izin ({presentAndIzinRecords.length} tercatat)
           </h2>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Menampilkan anggota yang scan QR (Tepat Waktu, Toleransi, Terlambat) serta anggota berstatus Izin (Rp 0).
+          </p>
         </div>
 
-        {records.length === 0 ? (
+        {presentAndIzinRecords.length === 0 ? (
           <p className="p-8 text-center text-xs text-slate-400">
             Belum ada anggota yang melakukan scan QR atau dicatat izin pada sesi ini.
           </p>
@@ -447,7 +452,7 @@ export default function SessionCockpitPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {records.map((r) => {
+                {presentAndIzinRecords.map((r) => {
                   const attBadge = getAttendanceStatusBadge(r.attendance_status);
                   const syncBadge = getSyncStatusBadge(r.sync_status);
                   return (
@@ -469,6 +474,68 @@ export default function SessionCockpitPage() {
                         {r.late_minutes > 0 ? `${r.late_minutes} mnt` : '-'}
                       </td>
                       <td className="px-4 py-3 font-bold text-slate-900">
+                        {formatRupiah(r.rotg_amount)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${syncBadge.className}`}>
+                          {syncBadge.label}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Dedicated ALPHA Table (Cockpit Only — Before, During, & After Session) */}
+      <section className="overflow-hidden rounded-2xl border border-rose-200 bg-white shadow-sm">
+        <div className="border-b border-rose-100 bg-rose-50/60 px-5 py-4">
+          <h2 className="text-sm font-extrabold text-rose-900">
+            Daftar ALPHA ({alphaRecords.length} anggota)
+          </h2>
+          <p className="mt-0.5 text-xs text-rose-700">
+            Anggota yang diberi catatan ALPHA secara manual atau tidak melakukan scan QR hingga sesi rapat ditutup. Hanya tampil di Kokpit Rapat.
+          </p>
+        </div>
+
+        {alphaRecords.length === 0 ? (
+          <p className="p-8 text-center text-xs text-slate-400">
+            Belum ada anggota berstatus ALPHA pada sesi ini.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Anggota</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Keterangan</th>
+                  <th className="px-4 py-3">ROTG</th>
+                  <th className="px-4 py-3">G-Sheets</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {alphaRecords.map((r) => {
+                  const attBadge = getAttendanceStatusBadge(r.attendance_status);
+                  const syncBadge = getSyncStatusBadge(r.sync_status);
+                  return (
+                    <tr key={r.id} className="hover:bg-rose-50/30">
+                      <td className="px-4 py-3">
+                        <p className="font-bold text-slate-900">{r.memberFullName}</p>
+                        <p className="text-[11px] text-slate-500">{r.memberDivision}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${attBadge.className}`}>
+                          {attBadge.label}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        {r.notes ?? 'Tanpa keterangan hadir'}
+                      </td>
+                      <td className="px-4 py-3 font-bold text-rose-700">
                         {formatRupiah(r.rotg_amount)}
                       </td>
                       <td className="px-4 py-3">
