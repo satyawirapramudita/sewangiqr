@@ -6,8 +6,9 @@
  * pencatatan Izin (Rp 0) / Alpha, re-sync Google Sheets, dan unduh CSV backup.
  */
 
+import { Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { SessionDetailPayload } from '@/app/api/sessions/[id]/route';
 import type { IzinType } from '@/lib/domain/types';
@@ -27,6 +28,7 @@ import {
  */
 export default function SessionCockpitPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const sessionId = params?.id ?? '';
 
   const [detail, setDetail] = useState<SessionDetailPayload | null>(null);
@@ -180,6 +182,36 @@ export default function SessionCockpitPage() {
     }
   }
 
+  /**
+   * Menghapus sesi rapat ini secara permanen (khusus Admin PSDM) beserta seluruh presensi & ROTG-nya.
+   */
+  async function handleDeleteSession() {
+    if (!detail) return;
+    const confirmed = window.confirm(
+      `Hapus rapat "${detail.session.title}" secara permanen?\n\nSeluruh catatan presensi dan denda ROTG anggota dari rapat ini akan ikut terhapus otomatis.`
+    );
+    if (!confirmed) return;
+
+    setBusyAction('DELETE_SESSION');
+    setBanner(null);
+    try {
+      const res = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json()) as { success: boolean; error?: { message: string } };
+      if (!res.ok || !json.success) {
+        setBanner({ tone: 'err', text: json.error?.message ?? 'Gagal menghapus rapat.' });
+        return;
+      }
+      router.replace('/dashboard/sessions');
+      router.refresh();
+    } catch {
+      setBanner({ tone: 'err', text: 'Gagal terhubung ke server saat menghapus rapat.' });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
   async function handleCopyInvite() {
     if (!detail) return;
     const s = detail.session;
@@ -215,7 +247,7 @@ export default function SessionCockpitPage() {
     );
   }
 
-  const { session, canManage, records, activeMembers } = detail;
+  const { session, canManage, canDelete, records, activeMembers } = detail;
   const statusBadge = getSessionStatusBadge(session.status);
   const presentAndIzinRecords = records.filter((r) => r.attendance_status !== 'ALPHA');
   const alphaRecords = records.filter((r) => r.attendance_status === 'ALPHA');
@@ -349,6 +381,18 @@ export default function SessionCockpitPage() {
               >
                 Unduh CSV Backup
               </a>
+
+              {canDelete && (
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={handleDeleteSession}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+                  <span>{busyAction === 'DELETE_SESSION' ? 'Menghapus...' : 'Hapus Rapat'}</span>
+                </button>
+              )}
             </div>
           </div>
         )}

@@ -6,6 +6,7 @@
  * mengatur ROTG ON/OFF atau kustom (fallback default PSDM), dan 1-Tap Copy Pesan WA.
  */
 
+import { Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
@@ -55,6 +56,7 @@ export default function SessionsPage() {
   const [maxPenalty, setMaxPenalty] = useState(20000);
 
   const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -159,6 +161,35 @@ export default function SessionsPage() {
       window.setTimeout(() => setCopiedId(null), 2500);
     } catch {
       setErrorMsg('Browser memblokir clipboard. Silakan salin link dari halaman Room.');
+    }
+  }
+
+  /**
+   * Menghapus sesi rapat secara permanen (khusus Admin PSDM) beserta seluruh presensi & ROTG-nya.
+   * @param s - Baris sesi rapat.
+   */
+  async function handleDeleteSession(s: SessionListItem) {
+    const confirmed = window.confirm(
+      `Hapus rapat "${s.title}" secara permanen?\n\nSeluruh catatan presensi dan denda ROTG anggota dari rapat ini akan ikut terhapus otomatis.`
+    );
+    if (!confirmed) return;
+
+    setDeletingId(s.id);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/sessions/${encodeURIComponent(s.id)}`, {
+        method: 'DELETE',
+      });
+      const json = (await res.json()) as { success: boolean; error?: { message: string } };
+      if (!res.ok || !json.success) {
+        setErrorMsg(json.error?.message ?? 'Gagal menghapus rapat.');
+        return;
+      }
+      await loadSessions();
+    } catch {
+      setErrorMsg('Gagal terhubung ke server saat menghapus rapat.');
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -459,6 +490,17 @@ export default function SessionsPage() {
                     >
                       Kokpit Rapat
                     </Link>
+                    {canCreateSession && (
+                      <button
+                        type="button"
+                        disabled={deletingId === s.id}
+                        onClick={() => handleDeleteSession(s)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+                        <span>{deletingId === s.id ? '...' : 'Hapus'}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>

@@ -13,9 +13,11 @@ import {
   handleApiRouteError,
   HttpApiError,
   requireAuthenticatedMember,
+  requirePsdmAdmin,
 } from '@/lib/server/auth-guard';
+import { getClientIpHash } from '@/lib/server/rate-limit';
 import { syncSessionAutoStartIfDue } from '@/lib/server/session-auto-start';
-import { createSupabaseAdminClient } from '@/lib/server/supabase-server';
+import { createSupabaseAdminClient, recordAuditLog } from '@/lib/server/supabase-server';
 
 export interface EnrichedAttendanceRecord extends AttendanceRecordRow {
   memberFullName: string;
@@ -27,6 +29,7 @@ export interface SessionDetailPayload {
   session: AttendanceSessionRow;
   creatorName: string;
   canManage: boolean;
+  canDelete: boolean;
   records: EnrichedAttendanceRecord[];
   activeMembers: Pick<ProfileRow, 'id' | 'full_name' | 'username' | 'division'>[];
 }
@@ -71,6 +74,7 @@ export async function GET(
         session,
         creatorName: creator?.full_name ?? 'Host Rapat',
         canManage,
+        canDelete: actor.profile.role === 'ADMIN_PSDM',
         records: ((records ?? []) as AttendanceRecordRow[]).map((r) => ({
           ...r,
           memberFullName: map.get(r.user_id)?.full_name ?? 'Anggota',
@@ -82,5 +86,51 @@ export async function GET(
     });
   } catch (err) {
     return handleApiRouteError(err, 'GET /api/sessions/[id]');
+  }
+}
+
+/**
+ * Menghapus sesi rapat secara permanen khusus `ADMIN_PSDM`.
+ * Seluruh `attendance_records` (termasuk denda ROTG dari rapat ini) dan `session_secrets`
+ * ikut terhapus otomatis melalui `ON DELETE CASCADE`.
+ * @param request - NextRequest.
+ * @param context - Parameter UUID sesi `{ id }`.
+ * @returns Respons JSON ID sesi yang dihapus.
+ */
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+): Promise<NextResponse<ApiResponse<{ deletedSessionId: string }>>> {
+  try {
+    const actor = await requirePsdmAdmin();
+    const { id } = await context.params;
+    const admin = createSupabaseAdminClient();
+
+    const { data: session } = await admin
+      .from('attendance_sessions')
+      .select('id, title, room_code, period_month')
+      .eq('id', id)
+      .maybeSingle<Pick<AttendanceSessionRow, 'id' | 'title' | 'room_code' | 'period_month'>>();
+    if (!session) throw new HttpApiError(404, 'SESSION_NOT_FOUND', 'Sesi rapat tidak ditemukan.');
+
+    const { error: delErr } = await admin.from('attendance_sessions').delete().eq('id', session.id);
+    if (delErr) throw new Error(`Gagal menghapus sesi rapat: ${delErr.message}`);
+
+    await recordAuditLog({
+      actorId: actor.userId,
+      action: 'SESSION_DELETED',
+      targetType: 'SESSION',
+      targetId: session.id,
+      metadata: {
+        title: session.title,
+        roomCode: session.room_code,
+        periodMonth: session.period_month,
+      },
+      ipHash: getClientIpHash(request),
+    });
+
+    return NextResponse.json({ success: true, data: { deletedSessionId: session.id } });
+  } catch (err) {
+    return handleApiRouteError(err, 'DELETE /api/sessions/[id]');
   }
 }
