@@ -163,9 +163,31 @@ export const adminCreateMemberSchema = z.object({
 
 export const adminUpdateMemberSchema = z.object({
   userId: z.string().uuid('ID anggota tidak valid.'),
+  fullName: sanitizedText(2, 120, 'Nama lengkap').optional(),
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9_.-]{3,32}$/, 'Username hanya boleh huruf kecil, angka, titik, _, atau - (3-32).')
+    .optional(),
+  email: z.string().trim().toLowerCase().email('Format email tidak valid.').max(160).optional(),
   role: z.enum(['ADMIN_PSDM', 'BENDAHARA', 'MEMBER']).optional(),
   division: sanitizedText(2, 60, 'Divisi').optional(),
   isActive: z.boolean().optional(),
+  newPassword: z.string().min(8, 'Kata sandi baru minimal 8 karakter.').max(128).optional().or(z.literal('')),
+});
+
+export const selfUpdateProfileSchema = z.object({
+  fullName: sanitizedText(2, 120, 'Nama lengkap'),
+  username: z
+    .string({ error: 'Username wajib diisi.' })
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9_.-]{3,32}$/, 'Username hanya boleh huruf kecil, angka, titik, _, atau - (3-32).'),
+  email: z.string({ error: 'Email wajib diisi.' }).trim().toLowerCase().email('Format email tidak valid.').max(160),
+  division: sanitizedText(2, 60, 'Divisi'),
+  currentPassword: z.string().max(128).optional().or(z.literal('')),
+  newPassword: z.string().min(8, 'Kata sandi baru minimal 8 karakter.').max(128).optional().or(z.literal('')),
 });
 
 export const adminDeleteMemberSchema = z.object({

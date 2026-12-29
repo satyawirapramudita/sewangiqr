@@ -88,7 +88,8 @@ export async function POST(request: NextRequest): Promise<NextResponse<ApiRespon
 }
 
 /**
- * Mengubah role (`MEMBER`, `BENDAHARA`, `ADMIN_PSDM`), divisi, atau status aktif anggota.
+ * Mengubah data akun anggota (nama, username, email, divisi, role, status aktif, atau reset password)
+ * oleh Admin PSDM dengan sinkronisasi penuh ke Supabase Auth.
  * @param request - NextRequest payload `adminUpdateMemberSchema`.
  * @returns Respons JSON profil terbaru.
  */
@@ -100,12 +101,53 @@ export async function PATCH(request: NextRequest): Promise<NextResponse<ApiRespo
       throw new HttpApiError(400, 'CANNOT_DEACTIVATE_SELF', 'Tidak dapat menonaktifkan akun sendiri.');
     }
 
+    const admin = createSupabaseAdminClient();
+    const { data: current } = await admin
+      .from('profiles')
+      .select('*')
+      .eq('id', parsed.userId)
+      .maybeSingle<ProfileRow>();
+    if (!current) {
+      throw new HttpApiError(404, 'MEMBER_NOT_FOUND', 'Akun anggota tidak ditemukan.');
+    }
+
+    // Cek bentrokan jika username atau email diubah
+    const nextUsername = parsed.username ?? current.username;
+    const nextEmail = parsed.email ?? current.email;
+    if (parsed.username !== undefined || parsed.email !== undefined) {
+      const { data: conflicts } = await admin
+        .from('profiles')
+        .select('id')
+        .or(`username.eq.${nextUsername},email.eq.${nextEmail}`)
+        .neq('id', parsed.userId);
+      if (conflicts && conflicts.length > 0) {
+        throw new HttpApiError(409, 'USER_EXISTS', 'Username atau Email sudah digunakan akun lain.');
+      }
+    }
+
+    const emailChanged = parsed.email !== undefined && parsed.email !== current.email;
+    const hasNewPassword = Boolean(parsed.newPassword && parsed.newPassword.length >= 8);
+    if (emailChanged || hasNewPassword) {
+      const authPatch: { email?: string; email_confirm?: boolean; password?: string } = {};
+      if (emailChanged && parsed.email) {
+        authPatch.email = parsed.email;
+        authPatch.email_confirm = true;
+      }
+      if (hasNewPassword && parsed.newPassword) {
+        authPatch.password = parsed.newPassword;
+      }
+      const { error: authErr } = await admin.auth.admin.updateUserById(parsed.userId, authPatch);
+      if (authErr) throw new HttpApiError(400, 'AUTH_UPDATE_FAILED', authErr.message);
+    }
+
     const patch: Partial<ProfileRow> = {};
+    if (parsed.fullName !== undefined) patch.full_name = parsed.fullName;
+    if (parsed.username !== undefined) patch.username = parsed.username;
+    if (parsed.email !== undefined) patch.email = parsed.email;
     if (parsed.role !== undefined) patch.role = parsed.role;
     if (parsed.division !== undefined) patch.division = parsed.division;
     if (parsed.isActive !== undefined) patch.is_active = parsed.isActive;
 
-    const admin = createSupabaseAdminClient();
     const { data: updated, error } = await admin
       .from('profiles')
       .update(patch)
@@ -119,7 +161,7 @@ export async function PATCH(request: NextRequest): Promise<NextResponse<ApiRespo
       action: 'ADMIN_UPDATE_MEMBER',
       targetType: 'PROFILE',
       targetId: updated.id,
-      metadata: patch,
+      metadata: { ...patch, passwordReset: hasNewPassword },
     });
     return NextResponse.json({ success: true, data: updated });
   } catch (err) {

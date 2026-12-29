@@ -6,7 +6,7 @@
  * rotasi Kode Undangan Tim, aturan default fallback ROTG, serta Global Re-Sync Google Sheets.
  */
 
-import { Trash2 } from 'lucide-react';
+import { Pencil, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { SafeOrgSettingsData } from '@/app/api/admin/settings/route';
 import { KKN_DIVISIONS, type ProfileRow, type UserRole } from '@/lib/domain/types';
@@ -30,6 +30,16 @@ export default function AdminPsdmConsolePage() {
   const [newDivision, setNewDivision] = useState<string>(KKN_DIVISIONS[0]);
   const [newRole, setNewRole] = useState<UserRole>('MEMBER');
   const [newPassword, setNewPassword] = useState('');
+
+  // Edit Member modal state
+  const [editingMember, setEditingMember] = useState<ProfileRow | null>(null);
+  const [editFullName, setEditFullName] = useState('');
+  const [editUsername, setEditUsername] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editDivision, setEditDivision] = useState<string>(KKN_DIVISIONS[0]);
+  const [editRole, setEditRole] = useState<UserRole>('MEMBER');
+  const [editIsActive, setEditIsActive] = useState(true);
+  const [editNewPassword, setEditNewPassword] = useState('');
 
   // Settings form
   const [teamName, setTeamName] = useState('Tim KKN');
@@ -135,6 +145,61 @@ export default function AdminPsdmConsolePage() {
       }
       setBanner({ tone: 'ok', text: 'Data anggota berhasil diperbarui.' });
       await loadAdminData();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /**
+   * Membuka modal edit untuk mengubah seluruh detail akun anggota.
+   * @param member - Baris profil anggota terpilih.
+   */
+  function openEditModal(member: ProfileRow) {
+    setEditingMember(member);
+    setEditFullName(member.full_name);
+    setEditUsername(member.username);
+    setEditEmail(member.email);
+    setEditDivision(member.division);
+    setEditRole(member.role);
+    setEditIsActive(member.is_active);
+    setEditNewPassword('');
+    setBanner(null);
+  }
+
+  /**
+   * Menyimpan seluruh perubahan detail akun anggota dari modal Edit PSDM.
+   * @param e - FormEvent submit.
+   */
+  async function handleSaveEditedMember(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!editingMember) return;
+    setBusy(true);
+    setBanner(null);
+    try {
+      const res = await fetch('/api/admin/members', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: editingMember.id,
+          fullName: editFullName.trim(),
+          username: editUsername.trim().toLowerCase(),
+          email: editEmail.trim().toLowerCase(),
+          division: editDivision.trim(),
+          role: editRole,
+          isActive: editIsActive,
+          newPassword: editNewPassword || undefined,
+        }),
+      });
+      const json = (await res.json()) as { success: boolean; error?: { message: string } };
+      if (!res.ok || !json.success) {
+        setBanner({ tone: 'err', text: json.error?.message ?? 'Gagal memperbarui akun.' });
+        return;
+      }
+      setEditingMember(null);
+      setBanner({ tone: 'ok', text: `Akun ${editFullName.trim()} berhasil diperbarui.` });
+      await loadAdminData();
+    } catch {
+      setBanner({ tone: 'err', text: 'Gagal terhubung ke server.' });
     } finally {
       setBusy(false);
     }
@@ -537,15 +602,26 @@ export default function AdminPsdmConsolePage() {
                     </button>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => handleDeleteMember(m)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
-                      <span>Hapus</span>
-                    </button>
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => openEditModal(m)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+                      >
+                        <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleDeleteMember(m)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+                        <span>Hapus</span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -553,6 +629,142 @@ export default function AdminPsdmConsolePage() {
           </table>
         </div>
       </section>
+
+      {/* Edit Member Modal */}
+      {editingMember && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Edit Akun ${editingMember.full_name}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+        >
+          <form
+            onSubmit={handleSaveEditedMember}
+            className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900">Edit Akun Anggota</h3>
+                <p className="text-xs text-slate-500">@{editingMember.username}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingMember(null)}
+                aria-label="Tutup modal edit"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Nama Lengkap</label>
+                <input
+                  type="text"
+                  required
+                  value={editFullName}
+                  onChange={(e) => setEditFullName(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Username</label>
+                <input
+                  type="text"
+                  required
+                  value={editUsername}
+                  onChange={(e) =>
+                    setEditUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))
+                  }
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Divisi</label>
+                <select
+                  required
+                  value={editDivision}
+                  onChange={(e) => setEditDivision(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                >
+                  {(!KKN_DIVISIONS.includes(editDivision as (typeof KKN_DIVISIONS)[number])
+                    ? [editDivision, ...KKN_DIVISIONS]
+                    : [...KKN_DIVISIONS]
+                  ).map((div) => (
+                    <option key={div} value={div}>
+                      {div}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Email Aktif (tujuan OTP 2FA)
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Peran (RBAC)</label>
+                <select
+                  value={editRole}
+                  onChange={(e) => setEditRole(e.target.value as UserRole)}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                >
+                  <option value="MEMBER">Anggota (MEMBER)</option>
+                  <option value="BENDAHARA">Bendahara (BENDAHARA)</option>
+                  <option value="ADMIN_PSDM">Admin PSDM (ADMIN_PSDM)</option>
+                </select>
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                <span className="text-xs font-semibold text-slate-700">Status Akun Aktif</span>
+                <input
+                  type="checkbox"
+                  checked={editIsActive}
+                  onChange={(e) => setEditIsActive(e.target.checked)}
+                  className="h-4 w-4 accent-teal-600"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Reset Password Baru (Opsional — kosongkan jika tidak ganti)
+                </label>
+                <input
+                  type="password"
+                  minLength={8}
+                  value={editNewPassword}
+                  onChange={(e) => setEditNewPassword(e.target.value)}
+                  placeholder="Minimal 8 karakter"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+              <button
+                type="button"
+                onClick={() => setEditingMember(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+              >
+                {busy ? 'Menyimpan...' : 'Simpan Perubahan'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

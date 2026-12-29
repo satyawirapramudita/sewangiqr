@@ -128,16 +128,20 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="text-right">
+            <Link
+              href="/dashboard/profile"
+              title="Edit Akun Saya"
+              className="rounded-xl px-2 py-1 text-right transition hover:bg-slate-100"
+            >
               <p className="max-w-[130px] truncate text-xs font-bold text-slate-900 sm:max-w-none">
                 {profile.full_name}
               </p>
               <span
                 className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${roleBadge.className}`}
               >
-                {roleBadge.label}
+                {roleBadge.label} • Edit
               </span>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={handleLogout}
