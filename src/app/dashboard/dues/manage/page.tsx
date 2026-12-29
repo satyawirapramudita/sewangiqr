@@ -238,14 +238,16 @@ export default function ManageDuesPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
                   <tr>
-                    <th className="px-4 py-3">Anggota</th>
-                    <th className="px-4 py-3 text-center">Hadir</th>
-                    <th className="px-4 py-3 text-center">Telat</th>
-                    <th className="px-4 py-3 text-center">Izin</th>
-                    <th className="px-4 py-3 text-center">Alpha</th>
-                    <th className="px-4 py-3 text-right">Total ROTG</th>
-                    <th className="px-4 py-3 text-center">Status Pelunasan</th>
-                    <th className="px-4 py-3 text-right">Aksi Bendahara</th>
+                    <th className="sticky left-0 z-20 min-w-[148px] bg-slate-50 px-4 py-3 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)]">
+                      Anggota
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 text-center">Hadir</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-center">Telat</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-center">Izin</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-center">Alpha</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-right">Total ROTG</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-center">Status Pelunasan</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-right">Aksi Bendahara</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -253,27 +255,27 @@ export default function ManageDuesPage() {
                     const hasDues = m.totalRotgAmount > 0;
                     const busy = togglingUserId === m.userId;
                     return (
-                      <tr key={m.userId} className="hover:bg-slate-50/70">
-                        <td className="px-4 py-3">
+                      <tr key={m.userId} className="group hover:bg-slate-50/70">
+                        <td className="sticky left-0 z-10 min-w-[148px] bg-white px-4 py-3 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] group-hover:bg-slate-50">
                           <p className="font-bold text-slate-900">{m.fullName}</p>
                           <p className="text-[11px] text-slate-500">{m.division}</p>
                         </td>
-                        <td className="px-4 py-3 text-center font-medium text-slate-700">
+                        <td className="whitespace-nowrap px-4 py-3 text-center font-medium text-slate-700">
                           {m.totalHadir}
                         </td>
-                        <td className="px-4 py-3 text-center font-medium text-rose-700">
+                        <td className="whitespace-nowrap px-4 py-3 text-center font-medium text-rose-700">
                           {m.totalTerlambat}
                         </td>
-                        <td className="px-4 py-3 text-center font-medium text-sky-700">
+                        <td className="whitespace-nowrap px-4 py-3 text-center font-medium text-sky-700">
                           {m.totalIzin}
                         </td>
-                        <td className="px-4 py-3 text-center font-medium text-slate-600">
+                        <td className="whitespace-nowrap px-4 py-3 text-center font-medium text-slate-600">
                           {m.totalAlpha}
                         </td>
-                        <td className="px-4 py-3 text-right font-extrabold text-slate-900">
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-extrabold text-slate-900">
                           {formatRupiah(m.totalRotgAmount)}
                         </td>
-                        <td className="px-4 py-3 text-center">
+                        <td className="whitespace-nowrap px-4 py-3 text-center">
                           {!hasDues ? (
                             <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600">
                               Rp 0 (Aman)
@@ -288,7 +290,7 @@ export default function ManageDuesPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="whitespace-nowrap px-4 py-3 text-right">
                           {hasDues ? (
                             <button
                               type="button"
