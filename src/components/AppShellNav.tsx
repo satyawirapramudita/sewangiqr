@@ -5,7 +5,7 @@
  * Menampilkan Top Header di desktop & mobile, serta Bottom Navigation Bar ramah jempol di layar HP.
  */
 
-import { Calendar, DollarSign, Home, QrCode, Shield } from 'lucide-react';
+import { Calendar, ClipboardCheck, DollarSign, Home, QrCode, Shield } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -41,20 +41,17 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
   const roleBadge = getRoleBadge(profile.role);
   const isAdmin = profile.role === 'ADMIN_PSDM';
+  const canManageDues = profile.role === 'BENDAHARA' || profile.role === 'ADMIN_PSDM';
   const accountInitials = getAccountInitials(profile.full_name);
 
   const navItems = [
-    { href: '/dashboard', label: 'Beranda', icon: '🏠', matchExact: true },
-    { href: '/dashboard/sessions', label: 'Rapat', icon: '📅', matchExact: false },
-    {
-      href: '/dashboard/dues',
-      label: profile.role === 'BENDAHARA' ? 'Iuran & Lunas' : 'Denda',
-      icon: '💰',
-      matchExact: false,
-    },
-    ...(isAdmin
-      ? [{ href: '/dashboard/admin', label: 'Admin PSDM', icon: '🛡️', matchExact: false }]
+    { href: '/dashboard', label: 'Beranda', matchExact: true },
+    { href: '/dashboard/sessions', label: 'Rapat', matchExact: false },
+    { href: '/dashboard/dues', label: 'Denda', matchExact: true },
+    ...(canManageDues
+      ? [{ href: '/dashboard/dues/manage', label: 'Kelola Denda', matchExact: false }]
       : []),
+    ...(isAdmin ? [{ href: '/dashboard/admin', label: 'Admin PSDM', matchExact: false }] : []),
   ];
 
   /**
@@ -159,11 +156,11 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="safe-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pt-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur md:hidden"
+        className="safe-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-1.5 pt-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur md:hidden"
       >
         <div
           className={`mx-auto grid max-w-md items-center gap-1 ${
-            isAdmin ? 'grid-cols-5' : 'grid-cols-4'
+            isAdmin ? 'grid-cols-6' : canManageDues ? 'grid-cols-5' : 'grid-cols-4'
           }`}
         >
           <Link
@@ -207,16 +204,31 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
           <Link
             href="/dashboard/dues"
-            aria-current={isActive('/dashboard/dues', false) ? 'page' : undefined}
+            aria-current={isActive('/dashboard/dues', true) ? 'page' : undefined}
             className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
-              isActive('/dashboard/dues', false)
+              isActive('/dashboard/dues', true)
                 ? 'bg-slate-900 text-white shadow-sm'
                 : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             <DollarSign className="h-5 w-5" strokeWidth={2} />
-            <span className="mt-1">{profile.role === 'BENDAHARA' ? 'Iuran' : 'Denda'}</span>
+            <span className="mt-1">Denda</span>
           </Link>
+
+          {canManageDues && (
+            <Link
+              href="/dashboard/dues/manage"
+              aria-current={isActive('/dashboard/dues/manage', false) ? 'page' : undefined}
+              className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+                isActive('/dashboard/dues/manage', false)
+                  ? 'bg-slate-900 text-white shadow-sm'
+                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <ClipboardCheck className="h-5 w-5" strokeWidth={2} />
+              <span className="mt-1">Kelola</span>
+            </Link>
+          )}
 
           {isAdmin && (
             <Link

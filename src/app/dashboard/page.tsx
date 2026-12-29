@@ -134,7 +134,7 @@ export default function DashboardHomePage() {
               </strong>
             </span>
             <Link href="/dashboard/dues" className="font-bold text-teal-700 hover:text-teal-800">
-              Lihat Rincian &amp; Tim →
+              Lihat Rincian Denda Saya →
             </Link>
           </div>
         </div>
@@ -156,10 +156,10 @@ export default function DashboardHomePage() {
               + Buat Rapat
             </Link>
             <Link
-              href="/dashboard/dues"
+              href={report?.canTogglePayment ? '/dashboard/dues/manage' : '/dashboard/dues'}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-center text-xs font-bold text-slate-700 transition hover:bg-slate-100"
             >
-              {report?.canTogglePayment ? 'Kelola Lunas' : 'Rekap Denda'}
+              {report?.canTogglePayment ? 'Kelola Denda' : 'Denda Saya'}
             </Link>
           </div>
         </div>

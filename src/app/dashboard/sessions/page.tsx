@@ -7,6 +7,7 @@
  */
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { SessionListItem, SessionsListPayload } from '@/app/api/sessions/route';
 import type { AttendanceSessionRow } from '@/lib/domain/types';
@@ -34,6 +35,7 @@ function getDefaultLocalDateTime(): string {
  * @returns Form buat rapat + daftar sesi dengan tombol salin WA & buka layar QR.
  */
 export default function SessionsPage() {
+  const router = useRouter();
   const [sessions, setSessions] = useState<SessionListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'ALL' | 'OPEN' | 'CLOSED'>('ALL');
@@ -123,7 +125,7 @@ export default function SessionsPage() {
       setTitle('');
       setCustomRoomCode('');
       setShowCreateForm(false);
-      await loadSessions();
+      router.push(`/dashboard/sessions/${json.data.id}`);
     } catch {
       setErrorMsg('Gagal menghubungi server.');
     } finally {

@@ -173,6 +173,8 @@ export async function GET(
       paidAt: null,
     };
 
+    const canTogglePayment = actor.profile.role === 'BENDAHARA' || actor.profile.role === 'ADMIN_PSDM';
+
     return NextResponse.json({
       success: true,
       data: {
@@ -181,13 +183,13 @@ export async function GET(
         selectedPeriodMonth,
         duesBillingMonth,
         totalSessionsInMonth: sessionList.length,
-        teamTotalRotgAmount,
-        totalPaidAmount,
-        totalUnpaidAmount,
-        canTogglePayment: actor.profile.role === 'BENDAHARA' || actor.profile.role === 'ADMIN_PSDM',
+        teamTotalRotgAmount: canTogglePayment ? teamTotalRotgAmount : mySummary.totalRotgAmount,
+        totalPaidAmount: canTogglePayment ? totalPaidAmount : mySummary.isPaid ? mySummary.totalRotgAmount : 0,
+        totalUnpaidAmount: canTogglePayment ? totalUnpaidAmount : mySummary.isPaid ? 0 : mySummary.totalRotgAmount,
+        canTogglePayment,
         mySummary,
         mySessionBreakdown,
-        membersSummary,
+        membersSummary: canTogglePayment ? membersSummary : [],
       },
     });
   } catch (err) {
