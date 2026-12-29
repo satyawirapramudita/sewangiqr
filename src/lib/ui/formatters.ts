@@ -226,6 +226,6 @@ export function buildWhatsappInviteText(params: {
     roomUrl,
     `🔑 *Kode Room:* \`${params.roomCode}\``,
     '',
-    `📱 Cara Presensi: Buka layar Room di laptop/proyektor atau klik link di atas, lalu scan QR dinamis (~20 detik) menggunakan kamera HP dari akun QR-Wanci Anda.`,
+    `📱 Cara Presensi: Buka layar Room di laptop/proyektor atau klik link di atas, lalu scan QR dinamis (~20 detik) menggunakan kamera HP dari akun Sewangi QR Anda.`,
   ].join('\n');
 }

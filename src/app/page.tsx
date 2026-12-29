@@ -42,10 +42,10 @@ export default function PublicLandingPage() {
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/20 text-lg font-bold text-teal-300 ring-1 ring-teal-400/30">
-              QR
+              SQ
             </div>
             <div>
-              <p className="text-base font-bold tracking-tight text-white">QR-Wanci</p>
+              <p className="text-base font-bold tracking-tight text-white">Sewangi QR</p>
               <p className="text-xs text-slate-400">Presensi &amp; ROTG Tim KKN</p>
             </div>
           </div>

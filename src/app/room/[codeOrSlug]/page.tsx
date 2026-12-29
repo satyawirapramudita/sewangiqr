@@ -406,7 +406,7 @@ export default function PublicRoomDisplayPage() {
 
         {/* Footer */}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3 text-xs text-slate-500">
-          <span>QR-Wanci • Presensi Dinamis Anti-Titip Absen</span>
+          <span>Sewangi QR • Presensi Dinamis Anti-Titip Absen</span>
           <span>Layar Proyektor Publik (Auto-Refresh Aktif)</span>
         </footer>
       </div>

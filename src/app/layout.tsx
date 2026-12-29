@@ -19,7 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'QR-Wanci — Presensi QR Dinamis & ROTG Tim KKN',
+  title: 'Sewangi QR — Presensi QR Dinamis & ROTG Tim KKN',
   description:
     'Aplikasi web presensi QR dinamis mobile-first untuk tim KKN dengan perhitungan ROTG otomatis, rekap Google Sheets, dan pelunasan iuran Bendahara.',
 };

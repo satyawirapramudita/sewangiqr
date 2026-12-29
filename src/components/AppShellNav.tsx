@@ -18,6 +18,18 @@ interface AppShellNavProps {
 }
 
 /**
+ * Mengambil maksimal 2 huruf inisial dari nama lengkap akun untuk avatar header.
+ * @param fullName - Nama lengkap pengguna.
+ * @returns String inisial huruf kapital (1–2 karakter).
+ */
+function getAccountInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SQ';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+/**
  * Komponen tata letak navigasi utama bagi pengguna terautentikasi (Anggota, Bendahara, Admin PSDM).
  * @param props - Profil pengguna aktif dan konten halaman.
  * @returns Tata letak dengan header + bottom nav mobile.
@@ -29,6 +41,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
   const roleBadge = getRoleBadge(profile.role);
   const isAdmin = profile.role === 'ADMIN_PSDM';
+  const accountInitials = getAccountInitials(profile.full_name);
 
   const navItems = [
     { href: '/dashboard', label: 'Beranda', icon: '🏠', matchExact: true },
@@ -77,11 +90,14 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
             <Link href="/dashboard" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-sm font-extrabold text-teal-400">
-                QR
+              <div
+                aria-label={`Inisial ${profile.full_name}`}
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-sm font-extrabold tracking-wide text-teal-400"
+              >
+                {accountInitials}
               </div>
               <div className="leading-tight">
-                <p className="text-sm font-extrabold tracking-tight text-slate-900">QR-Wanci</p>
+                <p className="text-sm font-extrabold tracking-tight text-slate-900">Sewangi QR</p>
                 <p className="text-[11px] text-slate-500">{profile.division}</p>
               </div>
             </Link>
