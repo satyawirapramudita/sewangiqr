@@ -9,7 +9,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 /**
  * Halaman utama publik QR-Wanci.
@@ -19,6 +19,16 @@ export default function PublicLandingPage() {
   const router = useRouter();
   const [roomCode, setRoomCode] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Jika dibuka dari aplikasi PWA ter-install (standalone), langsung arahkan ke /dashboard
+  useEffect(() => {
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (isStandalone) {
+      router.replace('/dashboard');
+    }
+  }, [router]);
 
   /**
    * Memvalidasi kode 4-6 digit dan mengarahkan langsung ke layar Room QR publik.

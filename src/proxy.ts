@@ -36,10 +36,26 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   });
 
   const { data: { user } } = await supabase.auth.getUser();
-  if (request.nextUrl.pathname.startsWith('/dashboard') && !user) {
+  const pathname = request.nextUrl.pathname;
+
+  if (pathname.startsWith('/dashboard') && !user) {
     const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('redirect', `${request.nextUrl.pathname}${request.nextUrl.search}`);
+    loginUrl.searchParams.set('redirect', `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);
+  }
+
+  // Jika pengguna sudah punya sesi aktif dan membuka `/login`, langsung arahkan ke `/dashboard`
+  if (pathname === '/login' && user) {
+    const rawRedirect = request.nextUrl.searchParams.get('redirect');
+    const safeTarget =
+      rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+        ? rawRedirect
+        : '/dashboard';
+    const redirectResponse = NextResponse.redirect(new URL(safeTarget, request.url));
+    for (const c of response.cookies.getAll()) {
+      redirectResponse.cookies.set(c);
+    }
+    return redirectResponse;
   }
 
   return response;
