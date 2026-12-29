@@ -8,6 +8,7 @@ import { computeLiveProjectorRotgTicker } from '@/lib/domain/rotg-calculator';
 import type { ApiResponse, AttendanceSessionRow } from '@/lib/domain/types';
 import { handleApiRouteError, HttpApiError } from '@/lib/server/auth-guard';
 import { checkRateLimit, getClientIpHash } from '@/lib/server/rate-limit';
+import { syncSessionAutoStartIfDue } from '@/lib/server/session-auto-start';
 import { createSupabaseAdminClient } from '@/lib/server/supabase-server';
 import { roomCodeParamSchema } from '@/lib/validation/schemas';
 
@@ -76,19 +77,8 @@ export async function resolvePublicRoomSession(
     session = slugMatch;
   }
 
-  if (
-    session &&
-    session.status === 'SCHEDULED' &&
-    Date.now() >= new Date(session.scheduled_start_at).getTime()
-  ) {
-    const { data: activated } = await admin
-      .from('attendance_sessions')
-      .update({ status: 'ACTIVE', actual_start_at: session.scheduled_start_at })
-      .eq('id', session.id)
-      .eq('status', 'SCHEDULED')
-      .select('*')
-      .maybeSingle<AttendanceSessionRow>();
-    if (activated) session = activated;
+  if (session) {
+    session = await syncSessionAutoStartIfDue(session);
   }
 
   return session;

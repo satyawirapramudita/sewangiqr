@@ -49,13 +49,13 @@ export function generateSessionHmacSecret(): string {
 }
 
 /**
- * Menghasilkan Kode Presensi Room sepanjang 4–6 digit numerik acak menggunakan CSPRNG.
+ * Menghasilkan Kode Presensi Room sepanjang 4 digit numerik acak menggunakan CSPRNG.
  *
- * @param length - Panjang digit kode (4 sampai 6, default 6).
+ * @param length - Panjang digit kode (default 4, mendukung 4–6 untuk kompatibilitas).
  * @returns String kode numerik.
  * @throws {Error} Jika panjang di luar rentang 4–6.
  */
-export function generateRoomCode(length = 6): string {
+export function generateRoomCode(length = 4): string {
   if (!Number.isInteger(length) || length < 4 || length > 6) {
     throw new Error('Panjang Kode Presensi Room wajib antara 4 hingga 6 digit.');
   }

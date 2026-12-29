@@ -243,17 +243,17 @@ export default function SessionsPage() {
 
             <div>
               <label htmlFor="sess-code" className="mb-1 block text-xs font-semibold text-slate-700">
-                Kode Room 4–6 Digit (Opsional, kosongkan = otomatis)
+                Kode Room 4 Digit (Opsional, kosongkan = otomatis)
               </label>
               <input
                 id="sess-code"
                 type="text"
-                maxLength={6}
+                maxLength={4}
                 value={customRoomCode}
                 onChange={(e) =>
                   setCustomRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
                 }
-                placeholder="Auto 6 digit"
+                placeholder="Auto 4 digit"
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm focus:border-teal-500 focus:outline-none"
               />
             </div>

@@ -14,6 +14,7 @@ import {
   HttpApiError,
   requireAuthenticatedMember,
 } from '@/lib/server/auth-guard';
+import { syncSessionAutoStartIfDue } from '@/lib/server/session-auto-start';
 import { createSupabaseAdminClient } from '@/lib/server/supabase-server';
 
 export interface EnrichedAttendanceRecord extends AttendanceRecordRow {
@@ -45,12 +46,14 @@ export async function GET(
     const { id } = await context.params;
     const admin = createSupabaseAdminClient();
 
-    const { data: session } = await admin
+    let { data: session } = await admin
       .from('attendance_sessions')
       .select('*')
       .eq('id', id)
       .maybeSingle<AttendanceSessionRow>();
     if (!session) throw new HttpApiError(404, 'SESSION_NOT_FOUND', 'Sesi tidak ditemukan.');
+
+    session = await syncSessionAutoStartIfDue(session);
 
     const canManage = actor.profile.role === 'ADMIN_PSDM' || actor.userId === session.created_by;
     const [{ data: creator }, { data: records }, { data: members }] = await Promise.all([

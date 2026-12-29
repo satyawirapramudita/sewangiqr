@@ -50,8 +50,10 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
    * @returns Boolean aktif.
    */
   function isActive(href: string, matchExact: boolean): boolean {
-    if (matchExact) return pathname === href;
-    return pathname === href || pathname.startsWith(`${href}/`);
+    const normalizedPath = pathname.replace(/\/$/, '') || '/';
+    const normalizedHref = href.replace(/\/$/, '') || '/';
+    if (matchExact) return normalizedPath === normalizedHref;
+    return normalizedPath === normalizedHref || normalizedPath.startsWith(`${normalizedHref}/`);
   }
 
   /**
@@ -148,8 +150,11 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
         >
           <Link
             href="/dashboard"
-            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold ${
-              isActive('/dashboard', true) ? 'text-teal-700' : 'text-slate-500'
+            aria-current={isActive('/dashboard', true) ? 'page' : undefined}
+            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+              isActive('/dashboard', true)
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             <span className="text-lg leading-none">🏠</span>
@@ -158,7 +163,12 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
           <Link
             href="/checkin"
-            className="flex flex-col items-center rounded-xl bg-teal-600 py-1.5 text-[10px] font-bold text-white shadow-sm"
+            aria-current={isActive('/checkin', false) ? 'page' : undefined}
+            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+              isActive('/checkin', false)
+                ? 'bg-teal-600 text-white shadow-sm'
+                : 'border border-teal-200 bg-teal-50/80 text-teal-800 hover:bg-teal-100'
+            }`}
           >
             <span className="text-lg leading-none">📷</span>
             <span className="mt-1">Scan QR</span>
@@ -166,8 +176,11 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
           <Link
             href="/dashboard/sessions"
-            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold ${
-              isActive('/dashboard/sessions', false) ? 'text-teal-700' : 'text-slate-500'
+            aria-current={isActive('/dashboard/sessions', false) ? 'page' : undefined}
+            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+              isActive('/dashboard/sessions', false)
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             <span className="text-lg leading-none">📅</span>
@@ -176,8 +189,11 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
           <Link
             href="/dashboard/dues"
-            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold ${
-              isActive('/dashboard/dues', false) ? 'text-teal-700' : 'text-slate-500'
+            aria-current={isActive('/dashboard/dues', false) ? 'page' : undefined}
+            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+              isActive('/dashboard/dues', false)
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             <span className="text-lg leading-none">💰</span>
@@ -187,8 +203,11 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
           {isAdmin && (
             <Link
               href="/dashboard/admin"
-              className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold ${
-                isActive('/dashboard/admin', false) ? 'text-indigo-700' : 'text-slate-500'
+              aria-current={isActive('/dashboard/admin', false) ? 'page' : undefined}
+              className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+                isActive('/dashboard/admin', false)
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               <span className="text-lg leading-none">🛡️</span>

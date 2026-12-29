@@ -25,6 +25,7 @@ import {
   requireAuthenticatedMember,
 } from '@/lib/server/auth-guard';
 import { getClientIpHash } from '@/lib/server/rate-limit';
+import { syncManySessionsAutoStartIfDue } from '@/lib/server/session-auto-start';
 import { createSupabaseAdminClient, recordAuditLog } from '@/lib/server/supabase-server';
 import { createSessionSchema } from '@/lib/validation/schemas';
 
@@ -64,7 +65,7 @@ export async function GET(): Promise<NextResponse<ApiResponse<SessionsListPayloa
     ]);
     if (error) throw new Error(error.message);
 
-    const list = (sessions ?? []) as AttendanceSessionRow[];
+    const list = await syncManySessionsAutoStartIfDue((sessions ?? []) as AttendanceSessionRow[]);
     const creatorIds = Array.from(new Set(list.map((s) => s.created_by)));
     const creatorMap = new Map<string, string>();
     if (creatorIds.length > 0) {
@@ -176,6 +177,7 @@ export async function POST(
     }
 
     const scheduledIso = new Date(parsed.scheduledStartAt).toISOString();
+    const isAlreadyDue = Date.now() >= new Date(scheduledIso).getTime();
     const periods = deriveJakartaBillingPeriods(scheduledIso);
 
     const { data: created, error: insErr } = await admin
@@ -186,8 +188,9 @@ export async function POST(
         division_scope: parsed.divisionScope,
         room_code: roomCode,
         room_slug: generateRoomSlug(parsed.title),
-        status: 'SCHEDULED',
+        status: isAlreadyDue ? 'ACTIVE' : 'SCHEDULED',
         scheduled_start_at: scheduledIso,
+        actual_start_at: isAlreadyDue ? scheduledIso : null,
         period_month: periods.periodMonth,
         dues_billing_month: periods.duesBillingMonth,
         rotg_enabled: finalRotg.enabled,

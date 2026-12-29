@@ -85,10 +85,10 @@ export const createSessionSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z0-9]{4,6}$/, 'Kode presensi kustom wajib 4 sampai 6 karakter.')
+    .regex(/^[A-Z0-9]{4}$/, 'Kode presensi kustom wajib 4 karakter.')
     .optional()
     .or(z.literal('')),
-  codeLength: z.number().int().min(4).max(6).default(6),
+  codeLength: z.number().int().min(4).max(4).default(4),
   useDefaultRotg: z.boolean().default(true),
   rotgConfig: rotgConfigInputSchema,
 });

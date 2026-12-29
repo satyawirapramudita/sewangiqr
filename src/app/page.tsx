@@ -27,8 +27,8 @@ export default function PublicLandingPage() {
   function handleOpenRoom(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const cleaned = roomCode.trim().toUpperCase();
-    if (!/^[A-Z0-9]{4,6}$/.test(cleaned)) {
-      setErrorMsg('Masukkan kode presensi 4–6 karakter huruf/angka.');
+    if (!/^[A-Z0-9]{4}$/.test(cleaned)) {
+      setErrorMsg('Masukkan kode presensi 4 digit.');
       return;
     }
     setErrorMsg(null);
@@ -81,7 +81,7 @@ export default function PublicLandingPage() {
                 <div>
                   <h2 className="text-lg font-bold text-white">1. Buka Layar Room QR</h2>
                   <p className="text-xs text-slate-400">
-                    Tanpa login • Masukkan kode 4–6 digit dari Host / PSDM
+                    Tanpa login • Masukkan kode 4 digit dari Host / PSDM
                   </p>
                 </div>
                 <span className="rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-xs text-teal-300">
@@ -91,21 +91,21 @@ export default function PublicLandingPage() {
 
               <form onSubmit={handleOpenRoom} className="space-y-3">
                 <label htmlFor="room-code-input" className="sr-only">
-                  Kode Presensi 4 sampai 6 Digit
+                  Kode Presensi 4 Digit
                 </label>
                 <div className="flex flex-col gap-2.5 sm:flex-row">
                   <input
                     id="room-code-input"
                     type="text"
-                    inputMode="text"
-                    maxLength={6}
+                    inputMode="numeric"
+                    maxLength={4}
                     autoComplete="off"
                     value={roomCode}
                     onChange={(e) => {
                       setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));
                       if (errorMsg) setErrorMsg(null);
                     }}
-                    placeholder="Contoh: 482910"
+                    placeholder="Contoh: 4829"
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3.5 text-center font-mono text-xl font-bold tracking-[0.25em] text-white placeholder:tracking-normal placeholder:text-slate-600 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
                   />
                   <button

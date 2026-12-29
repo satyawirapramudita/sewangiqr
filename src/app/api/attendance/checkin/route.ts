@@ -17,6 +17,7 @@ import { getServerSecretsEnv } from '@/lib/server/env';
 import { syncAttendanceRecordToSheets } from '@/lib/server/google-sheets-sync';
 import { logger } from '@/lib/server/logger';
 import { checkRateLimit, getClientIpHash } from '@/lib/server/rate-limit';
+import { syncSessionAutoStartIfDue } from '@/lib/server/session-auto-start';
 import { createSupabaseAdminClient, recordAuditLog } from '@/lib/server/supabase-server';
 import { qrCheckinSchema } from '@/lib/validation/schemas';
 
@@ -60,16 +61,7 @@ export async function POST(
       .maybeSingle<AttendanceSessionRow>();
     if (!session) throw new HttpApiError(404, 'SESSION_NOT_FOUND', 'Sesi rapat tidak ditemukan.');
 
-    if (session.status === 'SCHEDULED' && Date.now() >= new Date(session.scheduled_start_at).getTime()) {
-      const { data: activated } = await admin
-        .from('attendance_sessions')
-        .update({ status: 'ACTIVE', actual_start_at: session.scheduled_start_at })
-        .eq('id', session.id)
-        .eq('status', 'SCHEDULED')
-        .select('*')
-        .maybeSingle<AttendanceSessionRow>();
-      if (activated) session = activated;
-    }
+    session = await syncSessionAutoStartIfDue(session);
 
     if (session.status === 'SCHEDULED') {
       throw new HttpApiError(403, 'SESSION_NOT_STARTED', 'Presensi belum dibuka.');
