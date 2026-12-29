@@ -15,6 +15,7 @@ import {
   formatJakartaDateTime,
   formatJakartaTimeOnly,
   formatRupiah,
+  getAttendanceStatusBadge,
   getSessionStatusBadge,
 } from '@/lib/ui/formatters';
 
@@ -174,6 +175,7 @@ export default function PublicRoomDisplayPage() {
   const activeStartAt = qrData?.actualStartAt ?? room.actualStartAt;
   const attendeeCount = qrData?.attendeeCount ?? room.attendeeCount;
   const izinCount = qrData?.izinCount ?? room.izinCount;
+  const attendees = qrData?.attendees ?? [];
   const ticker = qrData?.liveRotgTicker ?? room.liveRotgTicker;
   const statusBadge = getSessionStatusBadge(activeStatus);
   const rotationTotal = qrData?.rotationSeconds ?? 20;
@@ -333,6 +335,73 @@ export default function PublicRoomDisplayPage() {
               </ul>
             </div>
           </div>
+        </section>
+
+        {/* Live Attendee Table */}
+        <section className="mb-6 overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/75 shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-extrabold text-white sm:text-base">
+                Daftar Anggota yang Sudah Presensi ({attendees.length})
+              </h2>
+              <p className="text-xs text-slate-400">
+                Diperbarui otomatis setiap 5 detik saat anggota selesai scan QR atau dicatat izin.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+              Live Auto-Update
+            </span>
+          </div>
+
+          {attendees.length === 0 ? (
+            <p className="px-5 py-8 text-center text-xs text-slate-400">
+              Belum ada anggota yang tercatat presensi pada sesi ini.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th className="px-4 py-3 w-12 text-center">#</th>
+                    <th className="px-4 py-3">Nama Anggota</th>
+                    <th className="px-4 py-3">Divisi</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Waktu Presensi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/80">
+                  {attendees.map((item, idx) => {
+                    const attBadge = getAttendanceStatusBadge(item.attendanceStatus);
+                    return (
+                      <tr key={item.id} className="hover:bg-slate-800/40">
+                        <td className="px-4 py-3 text-center font-mono text-slate-500">
+                          {attendees.length - idx}
+                        </td>
+                        <td className="px-4 py-3 font-bold text-white">{item.fullName}</td>
+                        <td className="px-4 py-3 text-slate-300">{item.division}</td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${attBadge.className}`}
+                          >
+                            {attBadge.label}
+                          </span>
+                          {item.lateMinutes > 0 && item.attendanceStatus === 'TERLAMBAT' && (
+                            <span className="ml-2 text-[11px] text-rose-300">
+                              +{item.lateMinutes} mnt
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-slate-300">
+                          {item.checkedInAt ? formatJakartaTimeOnly(item.checkedInAt) : 'Izin (Manual)'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
 
         {/* Footer */}
