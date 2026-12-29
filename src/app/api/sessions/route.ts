@@ -23,6 +23,7 @@ import {
   handleApiRouteError,
   HttpApiError,
   requireAuthenticatedMember,
+  requirePsdmAdmin,
 } from '@/lib/server/auth-guard';
 import { getClientIpHash } from '@/lib/server/rate-limit';
 import { syncManySessionsAutoStartIfDue } from '@/lib/server/session-auto-start';
@@ -40,6 +41,7 @@ export interface SessionListItem extends AttendanceSessionRow {
 export interface SessionsListPayload {
   sessions: SessionListItem[];
   orgDefaultRotg: RotgRulesConfig;
+  canCreateSession: boolean;
 }
 
 /**
@@ -108,6 +110,7 @@ export async function GET(): Promise<NextResponse<ApiResponse<SessionsListPayloa
           myAttendance: recMap.get(s.id) ?? null,
         })),
         orgDefaultRotg,
+        canCreateSession: actor.profile.role === 'ADMIN_PSDM',
       },
     });
   } catch (err) {
@@ -116,7 +119,8 @@ export async function GET(): Promise<NextResponse<ApiResponse<SessionsListPayloa
 }
 
 /**
- * Membuat jadwal sesi presensi baru lengkap dengan Kode 4–6 digit, Link Room, dan kunci QR.
+ * Membuat jadwal sesi presensi baru lengkap dengan Kode 4 digit, Link Room, dan kunci QR
+ * (eksklusif untuk peran `ADMIN_PSDM`).
  * @param request - NextRequest payload `createSessionSchema`.
  * @returns Respons JSON sesi baru.
  */
@@ -124,7 +128,7 @@ export async function POST(
   request: NextRequest
 ): Promise<NextResponse<ApiResponse<AttendanceSessionRow>>> {
   try {
-    const actor = await requireAuthenticatedMember();
+    const actor = await requirePsdmAdmin();
     const parsed = createSessionSchema.parse(await request.json());
     const admin = createSupabaseAdminClient();
 

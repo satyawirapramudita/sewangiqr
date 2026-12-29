@@ -25,6 +25,7 @@ import {
 export default function DashboardHomePage() {
   const [report, setReport] = useState<MonthlyRotgReportPayload | null>(null);
   const [sessions, setSessions] = useState<SessionListItem[]>([]);
+  const [canCreateSession, setCanCreateSession] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -48,6 +49,7 @@ export default function DashboardHomePage() {
         if (repRes.ok && repJson.success && repJson.data) setReport(repJson.data);
         if (sessRes.ok && sessJson.success && Array.isArray(sessJson.data?.sessions)) {
           setSessions(sessJson.data.sessions);
+          setCanCreateSession(Boolean(sessJson.data.canCreateSession));
         }
       } catch {
         if (mounted) setErrorMsg('Sebagian data gagal dimuat. Tarik untuk muat ulang.');
@@ -142,10 +144,12 @@ export default function DashboardHomePage() {
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:col-span-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Aksi Cepat Host / Anggota
+              {canCreateSession ? 'Aksi Cepat Admin PSDM' : 'Aksi Cepat'}
             </p>
             <p className="mt-1 text-xs text-slate-600">
-              Setiap anggota bisa membuat jadwal presensi untuk rapat divisi masing-masing.
+              {canCreateSession
+                ? 'Buat jadwal presensi rapat baru, buka layar proyektor, atau kelola sesi aktif.'
+                : 'Pantau jadwal rapat tim KKN, layar QR proyektor, dan rekap denda Anda.'}
             </p>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2.5">
@@ -153,7 +157,7 @@ export default function DashboardHomePage() {
               href="/dashboard/sessions"
               className="rounded-xl bg-slate-900 px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-slate-800"
             >
-              + Buat Rapat
+              {canCreateSession ? '+ Buat Rapat' : 'Lihat Rapat'}
             </Link>
             <Link
               href={report?.canTogglePayment ? '/dashboard/dues/manage' : '/dashboard/dues'}
@@ -183,11 +187,16 @@ export default function DashboardHomePage() {
           <p className="py-6 text-center text-xs text-slate-400">Memuat daftar rapat...</p>
         ) : openSessions.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
-            Belum ada rapat aktif atau terjadwal saat ini.{' '}
-            <Link href="/dashboard/sessions" className="font-bold text-teal-700 underline">
-              Buat jadwal rapat baru
-            </Link>
-            .
+            Belum ada rapat aktif atau terjadwal saat ini.
+            {canCreateSession && (
+              <>
+                {' '}
+                <Link href="/dashboard/sessions" className="font-bold text-teal-700 underline">
+                  Buat jadwal rapat baru
+                </Link>
+                .
+              </>
+            )}
           </div>
         ) : (
           <div className="space-y-3">

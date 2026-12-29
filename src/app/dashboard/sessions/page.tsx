@@ -37,6 +37,7 @@ function getDefaultLocalDateTime(): string {
 export default function SessionsPage() {
   const router = useRouter();
   const [sessions, setSessions] = useState<SessionListItem[]>([]);
+  const [canCreateSession, setCanCreateSession] = useState(false);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'ALL' | 'OPEN' | 'CLOSED'>('ALL');
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -66,6 +67,7 @@ export default function SessionsPage() {
       };
       if (res.ok && json.success && Array.isArray(json.data?.sessions)) {
         setSessions(json.data.sessions);
+        setCanCreateSession(Boolean(json.data.canCreateSession));
       }
     } finally {
       setLoading(false);
@@ -172,21 +174,24 @@ export default function SessionsPage() {
         <div>
           <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Jadwal &amp; Sesi Rapat</h1>
           <p className="text-xs text-slate-500">
-            Buat room presensi rapat, bagikan link ke WhatsApp, lalu kendalikan Early Check-in &amp;
-            Mulai Rapat secara manual.
+            {canCreateSession
+              ? 'Buat room presensi rapat, bagikan link ke WhatsApp, lalu kendalikan Early Check-in & Tutup Manual.'
+              : 'Lihat daftar jadwal rapat tim KKN, buka layar QR proyektor, dan cek detail kehadiran.'}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowCreateForm((v) => !v)}
-          className="rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-teal-500"
-        >
-          {showCreateForm ? 'Tutup Form' : '+ Buat Rapat Baru'}
-        </button>
+        {canCreateSession && (
+          <button
+            type="button"
+            onClick={() => setShowCreateForm((v) => !v)}
+            className="rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-teal-500"
+          >
+            {showCreateForm ? 'Tutup Form' : '+ Buat Rapat Baru'}
+          </button>
+        )}
       </div>
 
-      {/* 30-Second Quick Create Meeting Form */}
-      {showCreateForm && (
+      {/* 30-Second Quick Create Meeting Form (Admin PSDM Only) */}
+      {canCreateSession && showCreateForm && (
         <form
           onSubmit={handleCreateSession}
           className="space-y-4 rounded-2xl border border-teal-200 bg-white p-5 shadow-md"
