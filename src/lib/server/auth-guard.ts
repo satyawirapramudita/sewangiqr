@@ -78,18 +78,18 @@ export async function requireAuthenticatedMember(): Promise<AuthenticatedActor> 
 }
 
 /**
- * Mewajibkan peran `BENDAHARA` atau `ADMIN_PSDM` (khusus operasi toggle pelunasan ROTG).
- * @returns AuthenticatedActor berwenang.
- * @throws {HttpApiError} 403 jika bukan Bendahara maupun Admin PSDM.
+ * Mewajibkan peran `BENDAHARA` (eksklusif untuk pengelolaan denda & toggle pelunasan ROTG).
+ * @returns AuthenticatedActor dengan peran BENDAHARA.
+ * @throws {HttpApiError} 403 jika bukan Bendahara.
  */
-export async function requireBendaharaOrPsdm(): Promise<AuthenticatedActor> {
+export async function requireBendahara(): Promise<AuthenticatedActor> {
   const actor = await requireAuthenticatedMember();
-  if (actor.profile.role !== 'BENDAHARA' && actor.profile.role !== 'ADMIN_PSDM') {
+  if (actor.profile.role !== 'BENDAHARA') {
     logger.security('RBAC_BENDAHARA_DENIED', { userId: actor.userId, role: actor.profile.role });
     throw new HttpApiError(
       403,
       'FORBIDDEN_BENDAHARA_ONLY',
-      'Hanya Bendahara atau Admin PSDM yang dapat mengubah status pelunasan iuran ROTG.'
+      'Hanya Bendahara yang berwenang mengelola denda dan mengubah status pelunasan iuran ROTG.'
     );
   }
   return actor;

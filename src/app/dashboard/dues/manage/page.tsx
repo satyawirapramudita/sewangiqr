@@ -99,10 +99,10 @@ export default function ManageDuesPage() {
     return (
       <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
         <p className="text-sm font-bold text-rose-800">
-          Akses Ditolak (Khusus Bendahara &amp; Admin PSDM)
+          Akses Ditolak (Khusus Bendahara)
         </p>
         <p className="mt-1 text-xs text-rose-700">
-          Halaman Kelola Denda hanya dapat diakses oleh peran Bendahara atau Admin Divisi PSDM.
+          Halaman Kelola Denda hanya dapat diakses oleh peran Bendahara.
         </p>
         <Link
           href="/dashboard/dues"
@@ -223,8 +223,7 @@ export default function ManageDuesPage() {
                   Rekap Denda Seluruh Anggota KKN
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Mode Bendahara / PSDM aktif: klik tombol status untuk menandai LUNAS atau BELUM
-                  LUNAS.
+                  Mode Bendahara aktif: klik tombol status untuk menandai LUNAS atau BELUM LUNAS.
                 </p>
               </div>
               <Link

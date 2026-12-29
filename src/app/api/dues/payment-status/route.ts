@@ -1,13 +1,13 @@
 /**
- * @fileoverview PUT `/api/dues/payment-status` — Endpoint khusus peran `BENDAHARA`
- * (dan `ADMIN_PSDM`) untuk menandai toggle sederhana `LUNAS / BELUM LUNAS`
+ * @fileoverview PUT `/api/dues/payment-status` — Endpoint eksklusif peran `BENDAHARA`
+ * untuk menandai toggle sederhana `LUNAS / BELUM LUNAS`
  * per anggota per periode bulan pada aplikasi web.
  */
 
 import { metric } from '@vercel/functions';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { ApiResponse, MonthlyDuesPaymentRow } from '@/lib/domain/types';
-import { handleApiRouteError, requireBendaharaOrPsdm } from '@/lib/server/auth-guard';
+import { handleApiRouteError, requireBendahara } from '@/lib/server/auth-guard';
 import { getClientIpHash } from '@/lib/server/rate-limit';
 import { createSupabaseAdminClient, recordAuditLog } from '@/lib/server/supabase-server';
 import { duesPaymentToggleSchema } from '@/lib/validation/schemas';
@@ -22,7 +22,7 @@ export async function PUT(
   request: NextRequest
 ): Promise<NextResponse<ApiResponse<MonthlyDuesPaymentRow>>> {
   try {
-    const actor = await requireBendaharaOrPsdm();
+    const actor = await requireBendahara();
     const parsed = duesPaymentToggleSchema.parse(await request.json());
     const admin = createSupabaseAdminClient();
 

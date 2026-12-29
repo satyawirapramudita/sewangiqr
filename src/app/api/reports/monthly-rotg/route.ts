@@ -173,7 +173,7 @@ export async function GET(
       paidAt: null,
     };
 
-    const canTogglePayment = actor.profile.role === 'BENDAHARA' || actor.profile.role === 'ADMIN_PSDM';
+    const canTogglePayment = actor.profile.role === 'BENDAHARA';
 
     return NextResponse.json({
       success: true,

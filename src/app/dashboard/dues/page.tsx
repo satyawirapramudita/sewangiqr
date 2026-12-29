@@ -158,7 +158,7 @@ export default function PersonalDuesPage() {
                 </span>
               </div>
               <p className="mt-1.5 text-[11px] text-slate-500">
-                Dikonfirmasi oleh Bendahara / PSDM
+                Dikonfirmasi oleh Bendahara
               </p>
             </div>
 

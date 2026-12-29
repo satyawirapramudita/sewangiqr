@@ -41,7 +41,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
   const roleBadge = getRoleBadge(profile.role);
   const isAdmin = profile.role === 'ADMIN_PSDM';
-  const canManageDues = profile.role === 'BENDAHARA' || profile.role === 'ADMIN_PSDM';
+  const canManageDues = profile.role === 'BENDAHARA';
   const accountInitials = getAccountInitials(profile.full_name);
 
   const navItems = [
@@ -160,7 +160,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
       >
         <div
           className={`mx-auto grid max-w-md items-center gap-1 ${
-            isAdmin ? 'grid-cols-6' : canManageDues ? 'grid-cols-5' : 'grid-cols-4'
+            isAdmin || canManageDues ? 'grid-cols-5' : 'grid-cols-4'
           }`}
         >
           <Link
