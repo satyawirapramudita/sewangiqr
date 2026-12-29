@@ -5,6 +5,7 @@
  * Menampilkan Top Header di desktop & mobile, serta Bottom Navigation Bar ramah jempol di layar HP.
  */
 
+import { Calendar, DollarSign, Home, QrCode, Shield } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -105,9 +106,10 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
               })}
               <Link
                 href="/checkin"
-                className="ml-2 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-teal-500"
+                className="ml-2 inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-teal-500"
               >
-                📷 Scan QR
+                <QrCode className="h-4 w-4" strokeWidth={2} />
+                <span>Scan QR</span>
               </Link>
             </nav>
           </div>
@@ -157,7 +159,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                 : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <span className="text-lg leading-none">🏠</span>
+            <Home className="h-5 w-5" strokeWidth={2} />
             <span className="mt-1">Beranda</span>
           </Link>
 
@@ -166,11 +168,11 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
             aria-current={isActive('/checkin', false) ? 'page' : undefined}
             className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
               isActive('/checkin', false)
-                ? 'bg-teal-600 text-white shadow-sm'
-                : 'border border-teal-200 bg-teal-50/80 text-teal-800 hover:bg-teal-100'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <span className="text-lg leading-none">📷</span>
+            <QrCode className="h-5 w-5" strokeWidth={2} />
             <span className="mt-1">Scan QR</span>
           </Link>
 
@@ -183,7 +185,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                 : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <span className="text-lg leading-none">📅</span>
+            <Calendar className="h-5 w-5" strokeWidth={2} />
             <span className="mt-1">Rapat</span>
           </Link>
 
@@ -196,7 +198,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                 : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <span className="text-lg leading-none">💰</span>
+            <DollarSign className="h-5 w-5" strokeWidth={2} />
             <span className="mt-1">{profile.role === 'BENDAHARA' ? 'Iuran' : 'Denda'}</span>
           </Link>
 
@@ -210,7 +212,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                   : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              <span className="text-lg leading-none">🛡️</span>
+              <Shield className="h-5 w-5" strokeWidth={2} />
               <span className="mt-1">Admin</span>
             </Link>
           )}
