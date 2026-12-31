@@ -8,6 +8,7 @@
 
 import { Calendar, ClipboardCheck, DollarSign, Home, QrCode, Shield } from 'lucide-react';
 import { LayoutGroup, motion } from 'motion/react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -32,18 +33,6 @@ const SPRING_MOBILE = {
   damping: 26,
   mass: 0.8,
 };
-
-/**
- * Mengambil maksimal 2 huruf inisial dari nama lengkap akun untuk avatar header.
- * @param fullName - Nama lengkap pengguna.
- * @returns String inisial huruf kapital (1–2 karakter).
- */
-function getAccountInitials(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'SQ';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 /**
  * Memeriksa kecocokan path terhadap target navigasi.
@@ -82,7 +71,6 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   const roleBadge = getRoleBadge(profile.role);
   const isAdmin = profile.role === 'ADMIN_PSDM';
   const canManageDues = profile.role === 'BENDAHARA';
-  const accountInitials = getAccountInitials(profile.full_name);
 
   const navItems = [
     { href: '/dashboard', label: 'Beranda', matchExact: true },
@@ -137,11 +125,15 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
               onClick={() => setPendingHref('/dashboard')}
               className="flex items-center gap-2.5"
             >
-              <div
-                aria-label={`Inisial ${profile.full_name}`}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#4D768A] bg-[#091720] text-xs font-extrabold tracking-wide text-[#ECF2F5]"
-              >
-                {accountInitials}
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#4D768A] bg-[#091720] p-0.5">
+                <Image
+                  src="/sewangi-logo.png"
+                  alt="Logo Sewangi Wanci"
+                  width={36}
+                  height={36}
+                  priority
+                  className="h-full w-full object-contain"
+                />
               </div>
               <div className="leading-tight">
                 <p className="text-sm font-extrabold tracking-tight text-[#F4F9FC]">Sewangi QR</p>

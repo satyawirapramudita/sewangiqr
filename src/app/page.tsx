@@ -7,6 +7,7 @@
  * 2. Masuk / Daftar Akun Anggota untuk scan kamera HP & pantau Denda Bulan Ini
  */
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -51,8 +52,15 @@ export default function PublicLandingPage() {
         {/* Floating Liquid Glass Top Header */}
         <header className="liquid-glass-bar flex items-center justify-between rounded-full px-4 py-2.5 sm:px-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#4D768A] bg-[#091720] text-xs font-extrabold tracking-wide text-[#ECF2F5]">
-              SQ
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#4D768A] bg-[#091720] p-0.5">
+              <Image
+                src="/sewangi-logo.png"
+                alt="Logo Sewangi Wanci"
+                width={36}
+                height={36}
+                priority
+                className="h-full w-full object-contain"
+              />
             </div>
             <div>
               <p className="text-sm font-extrabold tracking-tight text-[#F4F9FC]">Sewangi QR</p>
