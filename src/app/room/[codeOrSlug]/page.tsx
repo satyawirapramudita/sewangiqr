@@ -27,16 +27,16 @@ import {
 function getTickerToneClass(tone: 'teal' | 'green' | 'amber' | 'rose' | 'slate'): string {
   switch (tone) {
     case 'teal':
-      return 'border-teal-400/40 bg-teal-500/15 text-teal-200';
+      return 'border-[#2E5E82] bg-[#1B3B52] text-[#93C5FD]';
     case 'green':
-      return 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200';
+      return 'border-[#226650] bg-[#133A2E] text-[#6EE7B7]';
     case 'amber':
-      return 'border-amber-400/40 bg-amber-500/20 text-amber-200';
+      return 'border-[#664B1F] bg-[#3A2B12] text-[#FCD34D]';
     case 'rose':
-      return 'border-rose-400/50 bg-rose-500/20 text-rose-200';
+      return 'border-[#7A2E3F] bg-[#3D1822] text-[#FDA4AF]';
     case 'slate':
     default:
-      return 'border-slate-600 bg-slate-800/80 text-slate-300';
+      return 'border-[#2E5263] bg-[#152E3B] text-[#A5BCC8]';
   }
 }
 
@@ -142,9 +142,9 @@ export default function PublicRoomDisplayPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
+      <main className="flex min-h-screen items-center justify-center text-[#A5BCC8]">
         <div className="text-center">
-          <div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
+          <div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-2 border-[#ECF2F5] border-t-transparent" />
           <p className="text-sm font-medium">Memuat Layar Room Presensi...</p>
         </div>
       </main>
@@ -153,16 +153,16 @@ export default function PublicRoomDisplayPage() {
 
   if (errorMsg || !room) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-4 text-center text-white">
-        <div className="max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8">
-          <p className="font-mono text-xs uppercase tracking-widest text-rose-400">Room Tidak Ditemukan</p>
-          <h1 className="mt-2 text-2xl font-bold">{errorMsg ?? 'Kode Room tidak valid.'}</h1>
-          <p className="mt-2 text-sm text-slate-400">
+      <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center text-[#F4F9FC]">
+        <div className="ocean-card-0 max-w-md rounded-3xl p-8">
+          <p className="font-mono text-xs uppercase tracking-widest text-[#FDA4AF]">Room Tidak Ditemukan</p>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.02em]">{errorMsg ?? 'Kode Room tidak valid.'}</h1>
+          <p className="mt-2 text-sm text-[#A5BCC8]">
             Pastikan Kode Presensi 4–6 digit atau link undangan dari Host/PSDM sudah benar.
           </p>
           <Link
             href="/"
-            className="mt-6 inline-block rounded-xl bg-teal-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-teal-400"
+            className="ocean-btn-primary mt-6 inline-block rounded-2xl px-5 py-3 text-sm font-bold transition"
           >
             ← Kembali Masukkan Kode
           </Link>
@@ -182,25 +182,25 @@ export default function PublicRoomDisplayPage() {
   const progressPct = Math.min(100, Math.max(0, (countdown / rotationTotal) * 100));
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
+    <main className="min-h-screen text-[#F4F9FC]">
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-4 py-5 sm:px-6 lg:px-8">
-        {/* Top Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+        {/* Floating Liquid Glass Room Top Bar */}
+        <header className="liquid-glass-bar flex flex-wrap items-center justify-between gap-3 rounded-3xl px-4 py-3 sm:rounded-full sm:px-5">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/20 font-bold text-teal-300 ring-1 ring-teal-400/30"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#4D768A] bg-[#091720] text-xs font-extrabold text-[#ECF2F5]"
             >
               QR
             </Link>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">{room.title}</h1>
-                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge.className}`}>
+                <h1 className="text-base font-extrabold tracking-[-0.02em] text-[#F4F9FC] sm:text-lg">{room.title}</h1>
+                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadge.className}`}>
                   {statusBadge.label}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#A5BCC8]">
                 Divisi {room.divisionScope} • Host: {room.creatorName} • Jadwal:{' '}
                 {formatJakartaDateTime(room.scheduledStartAt)}
               </p>
@@ -211,13 +211,13 @@ export default function PublicRoomDisplayPage() {
             <button
               type="button"
               onClick={handleCopyRoomLink}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-teal-400/50"
+              className="ocean-btn-secondary rounded-full px-3.5 py-2 text-xs font-semibold transition"
             >
               {copiedLink ? '✓ Link Disalin' : 'Salin Link Room'}
             </button>
             <Link
               href="/checkin"
-              className="rounded-xl bg-indigo-500 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-indigo-400"
+              className="ocean-btn-primary rounded-full px-3.5 py-2 text-xs font-bold transition"
             >
               Buka Scanner HP
             </Link>
@@ -226,8 +226,8 @@ export default function PublicRoomDisplayPage() {
 
         {/* Main 16:9 Stage */}
         <section className="my-6 grid gap-6 lg:grid-cols-12 lg:items-center">
-          {/* Left: Dynamic QR Frame */}
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-2xl lg:col-span-7">
+          {/* Left: Dynamic QR Frame (Tier 0) */}
+          <div className="ocean-card-0 flex flex-col items-center justify-center rounded-3xl p-6 lg:col-span-7">
             {/* Live ROTG Ticker Pill */}
             <div
               className={`mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold sm:text-sm ${getTickerToneClass(
@@ -240,7 +240,7 @@ export default function PublicRoomDisplayPage() {
 
             {qrData?.qrActive && qrData.qrDataUrl ? (
               <>
-                <div className="rounded-3xl bg-white p-4 shadow-xl ring-4 ring-teal-400/20">
+                <div className="rounded-3xl bg-white p-4 shadow-xl ring-4 ring-[#6EE7B7]/20">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={qrData.qrDataUrl}
@@ -249,13 +249,13 @@ export default function PublicRoomDisplayPage() {
                   />
                 </div>
                 <div className="mt-5 w-full max-w-xs space-y-2">
-                  <div className="flex items-center justify-between text-xs text-slate-400">
+                  <div className="flex items-center justify-between text-xs text-[#A5BCC8]">
                     <span>QR berganti otomatis tiap {rotationTotal} dtk</span>
-                    <span className="font-mono font-bold text-teal-300">{countdown}s</span>
+                    <span className="font-mono font-bold text-[#6EE7B7]">{countdown}s</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#152E3B]">
                     <div
-                      className="h-full rounded-full bg-teal-400 transition-all duration-1000"
+                      className="h-full rounded-full bg-[#6EE7B7] transition-all duration-1000"
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
@@ -263,22 +263,22 @@ export default function PublicRoomDisplayPage() {
               </>
             ) : activeStatus === 'SCHEDULED' ? (
               <div className="my-10 max-w-sm text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/15 text-3xl">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#664B1F] bg-[#3A2B12] text-3xl">
                   ⏳
                 </div>
-                <h2 className="text-xl font-bold text-white">Menunggu Presensi Dibuka</h2>
-                <p className="mt-2 text-sm text-slate-400">
-                  QR akan aktif otomatis pada <strong className="text-slate-200">{formatJakartaDateTime(room.scheduledStartAt)}</strong>,
-                  atau lebih awal jika Host menekan tombol <strong className="text-teal-300">Early Check-in</strong>.
+                <h2 className="text-xl font-bold text-[#F4F9FC]">Menunggu Presensi Dibuka</h2>
+                <p className="mt-2 text-sm text-[#A5BCC8]">
+                  QR akan aktif otomatis pada <strong className="text-[#F4F9FC]">{formatJakartaDateTime(room.scheduledStartAt)}</strong>,
+                  atau lebih awal jika Host menekan tombol <strong className="text-[#6EE7B7]">Early Check-in</strong>.
                 </p>
               </div>
             ) : (
               <div className="my-10 max-w-sm text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-800 text-3xl">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#2E5263] bg-[#152E3B] text-3xl">
                   🔒
                 </div>
-                <h2 className="text-xl font-bold text-white">Presensi Telah Ditutup</h2>
-                <p className="mt-2 text-sm text-slate-400">
+                <h2 className="text-xl font-bold text-[#F4F9FC]">Presensi Telah Ditutup</h2>
+                <p className="mt-2 text-sm text-[#A5BCC8]">
                   Sesi ditutup manual oleh Host/PSDM. Rekap kehadiran dan denda ROTG sudah tersimpan
                   di sistem dan Google Sheets.
                 </p>
@@ -288,98 +288,98 @@ export default function PublicRoomDisplayPage() {
 
           {/* Right: Info & Live Stats */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="ocean-card-1 rounded-3xl p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#7C97A6]">
                 Kode Akses Room
               </p>
-              <p className="mt-1 font-mono text-4xl font-extrabold tracking-[0.2em] text-teal-300">
+              <p className="mt-1 font-mono text-4xl font-extrabold tracking-[0.2em] text-[#ECF2F5]">
                 {room.roomCode}
               </p>
-              <p className="mt-2 text-xs text-slate-400">
-                Arahkan kamera HP Anda ke QR di sebelah kiri. Wajib menggunakan akun QR-Wanci masing-masing.
+              <p className="mt-2 text-xs text-[#A5BCC8]">
+                Arahkan kamera HP Anda ke QR di sebelah kiri. Wajib menggunakan akun Sewangi QR masing-masing.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-                <p className="text-xs text-slate-400">Sudah Hadir</p>
-                <p className="mt-1 text-3xl font-extrabold text-emerald-300">{attendeeCount}</p>
-                <p className="text-[11px] text-slate-500">anggota tercatat</p>
+              <div className="ocean-card-1 rounded-2xl p-4">
+                <p className="text-xs text-[#A5BCC8]">Sudah Hadir</p>
+                <p className="mt-1 text-3xl font-extrabold tracking-[-0.02em] text-[#6EE7B7]">{attendeeCount}</p>
+                <p className="text-[11px] text-[#7C97A6]">anggota tercatat</p>
               </div>
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-                <p className="text-xs text-slate-400">Tercatat Izin</p>
-                <p className="mt-1 text-3xl font-extrabold text-sky-300">{izinCount}</p>
-                <p className="text-[11px] text-slate-500">ROTG Rp 0</p>
+              <div className="ocean-card-1 rounded-2xl p-4">
+                <p className="text-xs text-[#A5BCC8]">Tercatat Izin</p>
+                <p className="mt-1 text-3xl font-extrabold tracking-[-0.02em] text-[#93C5FD]">{izinCount}</p>
+                <p className="text-[11px] text-[#7C97A6]">ROTG Rp 0</p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-xs text-slate-300">
-              <p className="font-bold text-white">Ketentuan ROTG Rapat Ini</p>
-              <ul className="mt-2.5 space-y-1.5 text-slate-300">
+            <div className="ocean-card-2 rounded-3xl p-5 text-xs text-[#A5BCC8]">
+              <p className="font-bold text-[#F4F9FC]">Ketentuan ROTG Rapat Ini</p>
+              <ul className="mt-2.5 space-y-1.5">
                 <li>
-                  • <strong>Jam Mulai Aktual:</strong>{' '}
+                  • <strong className="text-[#F4F9FC]">Jam Mulai Aktual:</strong>{' '}
                   {activeStartAt ? formatJakartaTimeOnly(activeStartAt) : 'Belum dimulai (Timer belum jalan)'}
                 </li>
                 {room.rotgEnabled ? (
                   <>
-                    <li>• <strong>Toleransi:</strong> {room.graceMinutes} menit pertama gratis (Rp 0)</li>
+                    <li>• <strong className="text-[#F4F9FC]">Toleransi:</strong> {room.graceMinutes} menit pertama gratis (Rp 0)</li>
                     <li>
-                      • <strong>Tarif ROTG:</strong> +{formatRupiah(room.penaltyPerInterval)} per{' '}
+                      • <strong className="text-[#F4F9FC]">Tarif ROTG:</strong> +{formatRupiah(room.penaltyPerInterval)} per{' '}
                       {room.intervalMinutes} menit
                     </li>
-                    <li>• <strong>Batas Maksimal:</strong> {formatRupiah(room.maxPenalty)}</li>
+                    <li>• <strong className="text-[#F4F9FC]">Batas Maksimal:</strong> {formatRupiah(room.maxPenalty)}</li>
                   </>
                 ) : (
-                  <li>• <strong>Status ROTG:</strong> Nonaktif (Bebas Denda)</li>
+                  <li>• <strong className="text-[#F4F9FC]">Status ROTG:</strong> Nonaktif (Bebas Denda)</li>
                 )}
               </ul>
             </div>
           </div>
         </section>
 
-        {/* Live Attendee Table */}
-        <section className="mb-6 overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/75 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4">
+        {/* Live Attendee Table (Tier 2) */}
+        <section className="ocean-card-2 mb-6 overflow-hidden rounded-3xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2E5263] px-5 py-4">
             <div>
-              <h2 className="text-sm font-extrabold text-white sm:text-base">
+              <h2 className="text-sm font-extrabold text-[#F4F9FC] sm:text-base">
                 Daftar Anggota yang Sudah Presensi ({attendees.length})
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#A5BCC8]">
                 Diperbarui otomatis setiap 5 detik saat anggota selesai scan QR atau dicatat izin.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#226650] bg-[#133A2E] px-3 py-1 text-[11px] font-semibold text-[#6EE7B7]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#6EE7B7]" />
               Live Auto-Update
             </span>
           </div>
 
           {attendees.length === 0 ? (
-            <p className="px-5 py-8 text-center text-xs text-slate-400">
+            <p className="px-5 py-8 text-center text-xs text-[#A5BCC8]">
               Belum ada anggota yang tercatat presensi pada sesi ini.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+                <thead className="bg-[#091720] text-[11px] uppercase tracking-wider text-[#7C97A6]">
                   <tr>
-                    <th className="px-4 py-3 w-12 text-center">#</th>
+                    <th className="w-12 px-4 py-3 text-center">#</th>
                     <th className="px-4 py-3">Nama Anggota</th>
                     <th className="px-4 py-3">Divisi</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Waktu Presensi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80">
+                <tbody className="divide-y divide-[#234150] bg-[#08151D]">
                   {attendees.map((item, idx) => {
                     const attBadge = getAttendanceStatusBadge(item.attendanceStatus);
                     return (
-                      <tr key={item.id} className="hover:bg-slate-800/40">
-                        <td className="px-4 py-3 text-center font-mono text-slate-500">
+                      <tr key={item.id} className="hover:bg-[#152E3B]/60">
+                        <td className="px-4 py-3 text-center font-mono text-[#7C97A6]">
                           {attendees.length - idx}
                         </td>
-                        <td className="px-4 py-3 font-bold text-white">{item.fullName}</td>
-                        <td className="px-4 py-3 text-slate-300">{item.division}</td>
+                        <td className="px-4 py-3 font-bold text-[#F4F9FC]">{item.fullName}</td>
+                        <td className="px-4 py-3 text-[#A5BCC8]">{item.division}</td>
                         <td className="px-4 py-3">
                           <span
                             className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${attBadge.className}`}
@@ -387,12 +387,12 @@ export default function PublicRoomDisplayPage() {
                             {attBadge.label}
                           </span>
                           {item.lateMinutes > 0 && item.attendanceStatus === 'TERLAMBAT' && (
-                            <span className="ml-2 text-[11px] text-rose-300">
+                            <span className="ml-2 text-[11px] text-[#FDA4AF]">
                               +{item.lateMinutes} mnt
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono text-slate-300">
+                        <td className="px-4 py-3 text-right font-mono text-[#A5BCC8]">
                           {item.checkedInAt ? formatJakartaTimeOnly(item.checkedInAt) : 'Izin (Manual)'}
                         </td>
                       </tr>
@@ -405,7 +405,7 @@ export default function PublicRoomDisplayPage() {
         </section>
 
         {/* Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3 text-xs text-slate-500">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#294959] pt-3 text-xs text-[#7C97A6]">
           <span>Sewangi QR • Presensi Dinamis Anti-Titip Absen</span>
           <span>Layar Proyektor Publik (Auto-Refresh Aktif)</span>
         </footer>

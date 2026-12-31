@@ -91,23 +91,23 @@ export function getSessionStatusBadge(status: SessionStatus): { label: string; c
     case 'EARLY_CHECKIN':
       return {
         label: 'Early Check-in (Rp 0)',
-        className: 'bg-teal-100 text-teal-800 border-teal-200',
+        className: 'bg-[#1B3B52] text-[#93C5FD] border-[#2E5E82]',
       };
     case 'ACTIVE':
       return {
         label: 'Rapat Berlangsung',
-        className: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        className: 'bg-[#133A2E] text-[#6EE7B7] border-[#226650]',
       };
     case 'CLOSED':
       return {
         label: 'Ditutup',
-        className: 'bg-slate-200 text-slate-700 border-slate-300',
+        className: 'bg-[#152E3B] text-[#A5BCC8] border-[#2E5263]',
       };
     case 'SCHEDULED':
     default:
       return {
         label: 'Terjadwal',
-        className: 'bg-amber-100 text-amber-800 border-amber-200',
+        className: 'bg-[#3A2B12] text-[#FCD34D] border-[#664B1F]',
       };
   }
 }
@@ -124,28 +124,28 @@ export function getAttendanceStatusBadge(
     case 'HADIR_TEPAT_WAKTU':
       return {
         label: 'Tepat Waktu',
-        className: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        className: 'bg-[#133A2E] text-[#6EE7B7] border-[#226650]',
       };
     case 'HADIR_TOLERANSI':
       return {
         label: 'Hadir (Toleransi)',
-        className: 'bg-teal-100 text-teal-800 border-teal-200',
+        className: 'bg-[#1B3B52] text-[#93C5FD] border-[#2E5E82]',
       };
     case 'TERLAMBAT':
       return {
         label: 'Terlambat (ROTG)',
-        className: 'bg-rose-100 text-rose-800 border-rose-200',
+        className: 'bg-[#3A2B12] text-[#FCD34D] border-[#664B1F]',
       };
     case 'IZIN':
       return {
         label: 'Izin (Rp 0)',
-        className: 'bg-sky-100 text-sky-800 border-sky-200',
+        className: 'bg-[#1B3B52] text-[#93C5FD] border-[#2E5E82]',
       };
     case 'ALPHA':
     default:
       return {
         label: 'Alpha',
-        className: 'bg-slate-200 text-slate-700 border-slate-300',
+        className: 'bg-[#3D1822] text-[#FDA4AF] border-[#7A2E3F]',
       };
   }
 }
@@ -160,18 +160,18 @@ export function getRoleBadge(role: UserRole): { label: string; className: string
     case 'ADMIN_PSDM':
       return {
         label: 'Admin PSDM',
-        className: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        className: 'bg-[#3D1822] text-[#FDA4AF] border-[#7A2E3F]',
       };
     case 'BENDAHARA':
       return {
         label: 'Bendahara',
-        className: 'bg-amber-100 text-amber-800 border-amber-200',
+        className: 'bg-[#3A2B12] text-[#FCD34D] border-[#664B1F]',
       };
     case 'MEMBER':
     default:
       return {
         label: 'Anggota KKN',
-        className: 'bg-slate-100 text-slate-700 border-slate-200',
+        className: 'bg-[#133A2E] text-[#6EE7B7] border-[#226650]',
       };
   }
 }
@@ -184,12 +184,12 @@ export function getRoleBadge(role: UserRole): { label: string; className: string
 export function getSyncStatusBadge(syncStatus: SyncStatus): { label: string; className: string } {
   switch (syncStatus) {
     case 'SYNCED':
-      return { label: 'Tersinkron', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      return { label: 'Tersinkron', className: 'bg-[#133A2E] text-[#6EE7B7] border-[#226650]' };
     case 'FAILED':
-      return { label: 'Gagal Sync', className: 'bg-rose-50 text-rose-700 border-rose-200' };
+      return { label: 'Gagal Sync', className: 'bg-[#3D1822] text-[#FDA4AF] border-[#7A2E3F]' };
     case 'PENDING':
     default:
-      return { label: 'Menunggu Sync', className: 'bg-amber-50 text-amber-700 border-amber-200' };
+      return { label: 'Menunggu Sync', className: 'bg-[#3A2B12] text-[#FCD34D] border-[#664B1F]' };
   }
 }
 

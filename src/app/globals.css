@@ -1,30 +1,167 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #0a161e;
+  --foreground: #f4f9fc;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", var(--font-jetbrains-mono), SFMono-Regular, monospace;
+}
+
+html {
+  scrollbar-gutter: stable;
 }
 
 html,
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: #0a161e;
+  color: #f4f9fc;
   font-family: var(--font-sans);
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Safe area bottom padding for mobile bottom navigation */
+/* Luméa Dark Ocean Gradient Backdrop (Zero raster image overhead; avoid background-attachment:fixed on mobile Android PWA to prevent fixed-footer clipping) */
+.ocean-backdrop {
+  background-color: #0a161e;
+  background-image: linear-gradient(145deg, #0a161e 0%, #1c333f 52%, #385865 100%);
+  background-repeat: no-repeat;
+}
+
+@media (min-width: 768px) {
+  .ocean-backdrop {
+    background-attachment: fixed;
+  }
+}
+
+/* Frosted Liquid Glass Chrome — STRICTLY for Navigation Bars & Floating Docks (60fps mobile-safe) */
+.liquid-glass-bar {
+  isolation: isolate;
+  background: linear-gradient(
+    135deg,
+    rgba(16, 39, 52, 0.80) 0%,
+    rgba(26, 56, 73, 0.72) 50%,
+    rgba(13, 33, 45, 0.82) 100%
+  );
+  backdrop-filter: blur(24px) saturate(180%) brightness(1.06);
+  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.06);
+  border: 1px solid rgba(235, 248, 255, 0.36);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(245, 252, 255, 0.38),
+    inset 0 -1.5px 4px rgba(175, 224, 242, 0.20),
+    0 16px 34px -4px rgba(4, 10, 16, 0.62);
+}
+
+.liquid-glass-pill-active {
+  will-change: transform;
+  background: linear-gradient(
+    135deg,
+    rgba(235, 248, 255, 0.28) 0%,
+    rgba(190, 224, 238, 0.16) 50%,
+    rgba(230, 246, 255, 0.24) 100%
+  );
+  border: 1px solid rgba(238, 250, 255, 0.52);
+  box-shadow:
+    inset 0 1px 2px rgba(245, 252, 255, 0.42),
+    0 4px 12px rgba(4, 10, 16, 0.28);
+}
+
+/* Solid Multi-Tier Tonal Content Surfaces (Zero backdrop-blur for 60fps scrolling) */
+.ocean-card-0 {
+  background-color: #091720;
+  border: 1px solid #294959;
+  box-shadow: 0 16px 36px -8px rgba(4, 10, 16, 0.55);
+}
+
+.ocean-card-1 {
+  background-color: #152e3b;
+  border: 1px solid #2e5263;
+  box-shadow: 0 10px 24px -6px rgba(4, 10, 16, 0.38);
+}
+
+.ocean-card-2 {
+  background-color: #1d3b4a;
+  border: 1px solid #355c6e;
+  box-shadow: 0 10px 24px -6px rgba(4, 10, 16, 0.32);
+}
+
+.ocean-input {
+  background-color: #08151d;
+  border: 1px solid #234150;
+  color: #f4f9fc;
+}
+
+.ocean-input::placeholder {
+  color: #7c97a6;
+}
+
+.ocean-input:focus {
+  border-color: #ecf2f5;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(236, 242, 245, 0.2);
+}
+
+/* Apple Dark Mode Pearl White Primary CTA */
+.ocean-btn-primary {
+  background-color: #ecf2f5;
+  color: #091720;
+}
+
+.ocean-btn-primary:hover {
+  background-color: #ffffff;
+}
+
+/* Deep Slate Secondary CTA */
+.ocean-btn-secondary {
+  background-color: #152e3b;
+  color: #f4f9fc;
+  border: 1px solid #355c6e;
+}
+
+.ocean-btn-secondary:hover {
+  background-color: #1d3b4a;
+  border-color: #4d768a;
+}
+
+/* Danger Action CTA */
+.ocean-btn-danger {
+  background-color: #3d1822;
+  color: #fda4af;
+  border: 1px solid #7a2e3f;
+}
+
+.ocean-btn-danger:hover {
+  background-color: #52202e;
+}
+
+/* Bottom padding helper for non-shell pages */
 .pb-safe-nav {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
 
-.safe-bottom-bar {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+/* Dark Ocean Shimmer Skeleton (60fps GPU transform-only animation) */
+@keyframes ocean-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.ocean-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(21, 46, 59, 0.72) 25%,
+    rgba(46, 82, 99, 0.85) 50%,
+    rgba(21, 46, 59, 0.72) 75%
+  );
+  background-size: 200% 100%;
+  animation: ocean-shimmer 1.5s ease-in-out infinite;
 }

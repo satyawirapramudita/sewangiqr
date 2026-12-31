@@ -204,7 +204,7 @@ function LoginFormContent() {
   // Tampilan Tahap 2: Input Kode OTP 4 Digit dari Email
   if (mode === 'login' && otpChallengeId) {
     return (
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
+      <div className="ocean-card-0 w-full max-w-md rounded-3xl p-6 sm:p-8">
         <button
           type="button"
           onClick={() => {
@@ -213,36 +213,36 @@ function LoginFormContent() {
             setErrorMsg(null);
             setInfoMsg(null);
           }}
-          className="text-xs font-semibold text-teal-600 hover:text-teal-700"
+          className="text-xs font-semibold text-[#93C5FD] hover:underline"
         >
           ← Kembali ke Login
         </button>
 
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
+        <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.02em] text-[#F4F9FC]">
           Verifikasi Email
         </h1>
-        <p className="mt-1 text-xs leading-relaxed text-slate-500">
-          Masukkan kode verifikasi <strong>4 digit</strong> yang telah dikirim ke{' '}
-          <strong className="text-slate-800">{otpMaskedEmail}</strong> (berlaku 5 menit).
+        <p className="mt-1 text-xs leading-relaxed text-[#A5BCC8]">
+          Masukkan kode verifikasi <strong className="text-[#F4F9FC]">4 digit</strong> yang telah dikirim ke{' '}
+          <strong className="text-[#F4F9FC]">{otpMaskedEmail}</strong> (berlaku 5 menit).
         </p>
 
         {errorMsg && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+            className="mt-4 rounded-xl border border-[#7A2E3F] bg-[#3D1822] px-3.5 py-2.5 text-xs font-medium text-[#FDA4AF]"
           >
             {errorMsg}
           </div>
         )}
         {infoMsg && (
-          <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+          <div className="mt-4 rounded-xl border border-[#226650] bg-[#133A2E] px-3.5 py-2.5 text-xs font-medium text-[#6EE7B7]">
             {infoMsg}
           </div>
         )}
 
         <form onSubmit={handleVerifyOtp} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="otp-input" className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label htmlFor="otp-input" className="mb-1.5 block text-xs font-semibold text-[#A5BCC8]">
               Kode Verifikasi 4 Digit
             </label>
             <input
@@ -256,26 +256,26 @@ function LoginFormContent() {
               value={otpCode}
               onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
               placeholder="••••"
-              className="w-full rounded-xl border border-slate-300 px-4 py-3.5 text-center font-mono text-3xl font-extrabold tracking-[0.5em] text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="ocean-input w-full rounded-2xl px-4 py-3.5 text-center font-mono text-3xl font-extrabold tracking-[0.5em]"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || otpCode.length !== 4}
-            className="w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+            className="ocean-btn-primary w-full rounded-2xl py-3.5 text-sm font-bold transition disabled:opacity-50"
           >
             {submitting ? 'Memverifikasi...' : 'Verifikasi & Masuk'}
           </button>
         </form>
 
-        <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
-          <span className="text-slate-500">Tidak menerima email? Cek folder Spam.</span>
+        <div className="mt-5 flex items-center justify-between border-t border-[#234150] pt-4 text-xs">
+          <span className="text-[#7C97A6]">Tidak menerima email? Cek folder Spam.</span>
           <button
             type="button"
             disabled={submitting || resendCooldown > 0}
             onClick={handleResendOtp}
-            className="font-bold text-teal-700 hover:underline disabled:text-slate-400 disabled:no-underline"
+            className="font-bold text-[#93C5FD] hover:underline disabled:text-[#5B7787] disabled:no-underline"
           >
             {resendCooldown > 0 ? `Kirim Ulang (${resendCooldown}s)` : 'Kirim Ulang Kode'}
           </button>
@@ -285,16 +285,16 @@ function LoginFormContent() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
+    <div className="ocean-card-0 w-full max-w-md rounded-3xl p-6 sm:p-8">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <Link href="/" className="text-xs font-semibold text-teal-600 hover:text-teal-700">
+          <Link href="/" className="text-xs font-semibold text-[#93C5FD] hover:underline">
             ← Kembali ke Beranda Publik
           </Link>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.02em] text-[#F4F9FC]">
             {mode === 'login' ? 'Masuk Akun KKN' : 'Daftar Anggota KKN'}
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#A5BCC8]">
             {redirectTarget.startsWith('/checkin')
               ? 'Masuk dulu untuk menyelesaikan scan presensi QR Anda.'
               : 'Dilengkapi verifikasi 4 digit ke email akun untuk keamanan login.'}
@@ -303,15 +303,15 @@ function LoginFormContent() {
       </div>
 
       {/* Mode Switcher */}
-      <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+      <div className="mb-6 grid grid-cols-2 rounded-2xl border border-[#234150] bg-[#08151D] p-1">
         <button
           type="button"
           onClick={() => {
             setMode('login');
             setErrorMsg(null);
           }}
-          className={`rounded-lg py-2 text-sm font-semibold transition ${
-            mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+          className={`rounded-xl py-2 text-sm font-semibold transition ${
+            mode === 'login' ? 'bg-[#1D3B4A] text-[#F4F9FC] shadow-sm' : 'text-[#7C97A6] hover:text-[#F4F9FC]'
           }`}
         >
           Masuk
@@ -322,8 +322,8 @@ function LoginFormContent() {
             setMode('register');
             setErrorMsg(null);
           }}
-          className={`rounded-lg py-2 text-sm font-semibold transition ${
-            mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+          className={`rounded-xl py-2 text-sm font-semibold transition ${
+            mode === 'register' ? 'bg-[#1D3B4A] text-[#F4F9FC] shadow-sm' : 'text-[#7C97A6] hover:text-[#F4F9FC]'
           }`}
         >
           Daftar Kode Tim
@@ -333,13 +333,13 @@ function LoginFormContent() {
       {errorMsg && (
         <div
           role="alert"
-          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+          className="mb-4 rounded-xl border border-[#7A2E3F] bg-[#3D1822] px-3.5 py-2.5 text-xs font-medium text-[#FDA4AF]"
         >
           {errorMsg}
         </div>
       )}
       {infoMsg && (
-        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+        <div className="mb-4 rounded-xl border border-[#226650] bg-[#133A2E] px-3.5 py-2.5 text-xs font-medium text-[#6EE7B7]">
           {infoMsg}
         </div>
       )}
@@ -347,7 +347,7 @@ function LoginFormContent() {
       {mode === 'login' ? (
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label htmlFor="login-id" className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label htmlFor="login-id" className="mb-1.5 block text-xs font-semibold text-[#A5BCC8]">
               Username atau Email
             </label>
             <input
@@ -358,12 +358,12 @@ function LoginFormContent() {
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="misal: budi_psdm atau budi@gmail.com"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="ocean-input w-full rounded-xl px-3.5 py-3 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="login-pw" className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label htmlFor="login-pw" className="mb-1.5 block text-xs font-semibold text-[#A5BCC8]">
               Password
             </label>
             <input
@@ -374,14 +374,14 @@ function LoginFormContent() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="ocean-input w-full rounded-xl px-3.5 py-3 text-sm"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className="ocean-btn-primary w-full rounded-2xl py-3.5 text-sm font-bold transition disabled:opacity-60"
           >
             {submitting ? 'Mengirim Kode ke Email...' : 'Lanjut & Kirim Kode Verifikasi'}
           </button>
@@ -389,7 +389,7 @@ function LoginFormContent() {
       ) : (
         <form onSubmit={handleRegister} className="space-y-3.5">
           <div>
-            <label htmlFor="reg-name" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label htmlFor="reg-name" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
               Nama Lengkap
             </label>
             <input
@@ -399,13 +399,13 @@ function LoginFormContent() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Contoh: Siti Aisyah"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="reg-user" className="mb-1 block text-xs font-semibold text-slate-700">
+              <label htmlFor="reg-user" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
                 Username
               </label>
               <input
@@ -415,11 +415,11 @@ function LoginFormContent() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))}
                 placeholder="siti_aisyah"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+                className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="reg-div" className="mb-1 block text-xs font-semibold text-slate-700">
+              <label htmlFor="reg-div" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
                 Divisi
               </label>
               <select
@@ -427,7 +427,7 @@ function LoginFormContent() {
                 required
                 value={division}
                 onChange={(e) => setDivision(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+                className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
               >
                 {KKN_DIVISIONS.map((div) => (
                   <option key={div} value={div}>
@@ -439,7 +439,7 @@ function LoginFormContent() {
           </div>
 
           <div>
-            <label htmlFor="reg-email" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label htmlFor="reg-email" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
               Email Aktif (untuk menerima kode verifikasi login)
             </label>
             <input
@@ -449,12 +449,12 @@ function LoginFormContent() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@gmail.com"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-pw" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label htmlFor="reg-pw" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
               Password (min. 8 karakter)
             </label>
             <input
@@ -465,12 +465,12 @@ function LoginFormContent() {
               value={regPassword}
               onChange={(e) => setRegPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-invite" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label htmlFor="reg-invite" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
               Kode Undangan Tim KKN (dari PSDM)
             </label>
             <input
@@ -480,14 +480,14 @@ function LoginFormContent() {
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value)}
               placeholder="Minta ke Admin PSDM"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm focus:border-teal-500 focus:outline-none"
+              className="ocean-input w-full rounded-xl px-3.5 py-2.5 font-mono text-sm"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-teal-600 py-3.5 text-sm font-bold text-white transition hover:bg-teal-500 disabled:opacity-60"
+            className="ocean-btn-primary w-full rounded-2xl py-3.5 text-sm font-bold transition disabled:opacity-60"
           >
             {submitting ? 'Mendaftarkan Akun...' : 'Buat Akun & Masuk'}
           </button>
@@ -503,10 +503,10 @@ function LoginFormContent() {
  */
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <Suspense
         fallback={
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          <div className="ocean-card-0 w-full max-w-md rounded-3xl p-8 text-center text-sm text-[#A5BCC8]">
             Memuat halaman masuk...
           </div>
         }
