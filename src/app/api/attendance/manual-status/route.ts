@@ -13,6 +13,7 @@ import {
   requireAuthenticatedMember,
 } from '@/lib/server/auth-guard';
 import { syncAttendanceRecordToSheets } from '@/lib/server/google-sheets-sync';
+import { notifyManualAlphaFine } from '@/lib/server/push-notifications';
 import { getClientIpHash } from '@/lib/server/rate-limit';
 import { createSupabaseAdminClient, recordAuditLog } from '@/lib/server/supabase-server';
 import { manualAttendanceStatusSchema } from '@/lib/validation/schemas';
@@ -87,6 +88,15 @@ export async function PUT(
       ipHash: getClientIpHash(request),
     });
     metric('attendance.manual_status', 1, { status: parsed.attendanceStatus });
+
+    if (parsed.attendanceStatus === 'ALPHA') {
+      await notifyManualAlphaFine({
+        userId: parsed.userId,
+        sessionId: session.id,
+        sessionTitle: session.title,
+        rotgAmount,
+      });
+    }
 
     return NextResponse.json({ success: true, data: { record: saved, sheetsSynced: syncRes.synced } });
   } catch (err) {

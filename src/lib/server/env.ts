@@ -27,6 +27,12 @@ export interface SmtpEnv {
   fromName: string;
 }
 
+export interface VapidEnv {
+  publicKey: string;
+  privateKey: string;
+  subject: string;
+}
+
 /**
  * Membaca variabel lingkungan publik Supabase dari `process.env`.
  * @returns Konfigurasi publik Supabase.
@@ -121,4 +127,17 @@ export function getSmtpEnvOrNull(): SmtpEnv | null {
     pass: rawPass.replace(/\s+/g, ''),
     fromName,
   };
+}
+
+/**
+ * Membaca konfigurasi VAPID Web Push dari environment server (`process.env`).
+ * @returns Konfigurasi VapidEnv atau `null` jika belum disetel.
+ */
+export function getVapidEnvOrNull(): VapidEnv | null {
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
+  const privateKey = process.env.VAPID_PRIVATE_KEY?.trim();
+  const subject = process.env.VAPID_SUBJECT?.trim() || 'mailto:admin@sewangiqr.vercel.app';
+
+  if (!publicKey || !privateKey) return null;
+  return { publicKey, privateKey, subject };
 }

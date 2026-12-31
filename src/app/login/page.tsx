@@ -93,6 +93,11 @@ function LoginFormContent() {
         return;
       }
 
+      try {
+        window.sessionStorage.setItem('sewangi_just_logged_in', '1');
+      } catch {
+        // Abaikan jika sessionStorage dibatasi
+      }
       router.replace(redirectTarget);
       router.refresh();
     } catch {
@@ -124,6 +129,11 @@ function LoginFormContent() {
       if (!res.ok || !json.success) {
         setErrorMsg(json.error?.message ?? 'Kode verifikasi salah atau kedaluwarsa.');
         return;
+      }
+      try {
+        window.sessionStorage.setItem('sewangi_just_logged_in', '1');
+      } catch {
+        // Abaikan jika sessionStorage dibatasi
       }
       setInfoMsg('Verifikasi berhasil! Mengarahkan ke dashboard...');
       window.location.assign(redirectTarget);
@@ -191,6 +201,11 @@ function LoginFormContent() {
       if (!res.ok || !json.success) {
         setErrorMsg(json.error?.message ?? 'Registrasi gagal. Periksa data dan Kode Tim.');
         return;
+      }
+      try {
+        window.sessionStorage.setItem('sewangi_just_logged_in', '1');
+      } catch {
+        // Abaikan jika sessionStorage dibatasi
       }
       setInfoMsg('Akun berhasil dibuat! Mengarahkan ke halaman Anda...');
       window.location.assign(redirectTarget);

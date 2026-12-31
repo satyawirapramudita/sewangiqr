@@ -8,6 +8,7 @@ import { metric } from '@vercel/functions';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { ApiResponse, MonthlyDuesPaymentRow } from '@/lib/domain/types';
 import { handleApiRouteError, requireBendahara } from '@/lib/server/auth-guard';
+import { notifyDuesMarkedPaid } from '@/lib/server/push-notifications';
 import { getClientIpHash } from '@/lib/server/rate-limit';
 import { createSupabaseAdminClient, recordAuditLog } from '@/lib/server/supabase-server';
 import { duesPaymentToggleSchema } from '@/lib/validation/schemas';
@@ -76,6 +77,13 @@ export async function PUT(
     });
 
     metric('dues.payment_toggled', 1, { is_paid: String(parsed.isPaid) });
+
+    if (parsed.isPaid) {
+      await notifyDuesMarkedPaid({
+        userId: parsed.userId,
+        periodMonth: parsed.periodMonth,
+      });
+    }
 
     return NextResponse.json({
       success: true,

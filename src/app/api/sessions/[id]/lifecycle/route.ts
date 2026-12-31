@@ -18,6 +18,10 @@ import {
   requireAuthenticatedMember,
 } from '@/lib/server/auth-guard';
 import { syncAttendanceRecordToSheets } from '@/lib/server/google-sheets-sync';
+import {
+  notifySessionClosedWithAlphas,
+  notifySessionStarted,
+} from '@/lib/server/push-notifications';
 import { getClientIpHash } from '@/lib/server/rate-limit';
 import { createSupabaseAdminClient, recordAuditLog } from '@/lib/server/supabase-server';
 import { sessionLifecycleSchema } from '@/lib/validation/schemas';
@@ -118,25 +122,30 @@ export async function POST(
     if (action === 'CLOSE_SESSION') {
       const [{ data: activeProfiles }, { data: existingRecords }] = await Promise.all([
         admin.from('profiles').select('id').eq('is_active', true),
-        admin.from('attendance_records').select('user_id').eq('session_id', session.id),
+        admin
+          .from('attendance_records')
+          .select('user_id, attendance_status')
+          .eq('session_id', session.id),
       ]);
 
-      const recordedIds = new Set(
-        ((existingRecords ?? []) as { user_id: string }[]).map((r) => r.user_id)
-      );
+      const existingRows = (existingRecords ?? []) as Array<{
+        user_id: string;
+        attendance_status: string;
+      }>;
+      const recordedIds = new Set(existingRows.map((r) => r.user_id));
       const missingUserIds = ((activeProfiles ?? []) as { id: string }[])
         .map((p) => p.id)
         .filter((uid) => !recordedIds.has(uid));
 
-      if (missingUserIds.length > 0) {
-        const alphaRotg = calculateAlphaRotg({
-          enabled: updated.rotg_enabled,
-          graceMinutes: updated.grace_minutes,
-          intervalMinutes: updated.interval_minutes,
-          penaltyPerInterval: updated.penalty_per_interval,
-          maxPenalty: updated.max_penalty,
-        });
+      const alphaRotg = calculateAlphaRotg({
+        enabled: updated.rotg_enabled,
+        graceMinutes: updated.grace_minutes,
+        intervalMinutes: updated.interval_minutes,
+        penaltyPerInterval: updated.penalty_per_interval,
+        maxPenalty: updated.max_penalty,
+      });
 
+      if (missingUserIds.length > 0) {
         const rowsToInsert = missingUserIds.map((uid) => ({
           session_id: session.id,
           user_id: uid,
@@ -162,6 +171,26 @@ export async function POST(
           )
         );
       }
+
+      const presentOrIzinUserIds = existingRows
+        .filter((r) => r.attendance_status !== 'ALPHA')
+        .map((r) => r.user_id);
+      const existingAlphaUserIds = existingRows
+        .filter((r) => r.attendance_status === 'ALPHA')
+        .map((r) => r.user_id);
+      const allAlphaUserIds = Array.from(new Set([...missingUserIds, ...existingAlphaUserIds]));
+
+      await notifySessionClosedWithAlphas({
+        sessionId: updated.id,
+        sessionTitle: updated.title,
+        presentOrIzinUserIds,
+        alphaUserIds: allAlphaUserIds,
+        alphaRotgAmount: alphaRotg,
+      });
+    }
+
+    if (action === 'START_MEETING') {
+      await notifySessionStarted({ id: updated.id, title: updated.title });
     }
 
     await recordAuditLog({
