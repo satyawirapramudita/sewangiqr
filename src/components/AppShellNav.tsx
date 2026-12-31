@@ -9,7 +9,7 @@
 import { Calendar, ClipboardCheck, DollarSign, Home, QrCode, Shield } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ProfileRow } from '@/lib/domain/types';
 import { getRoleBadge } from '@/lib/ui/formatters';
 
@@ -79,6 +79,41 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
     ...(isAdmin ? [{ href: '/dashboard/admin', label: 'Admin PSDM', matchExact: false }] : []),
   ];
 
+  const desktopTabs = [
+    ...navItems.map((item) => ({ ...item, isScan: false })),
+    { href: '/dashboard/checkin', label: 'Scan QR', matchExact: false, isScan: true },
+  ];
+
+  const activeDesktopIdx = desktopTabs.findIndex((t) =>
+    matchesRoute(effectivePath, t.href, t.matchExact)
+  );
+
+  const desktopItemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const [desktopPill, setDesktopPill] = useState<{ left: number; width: number; visible: boolean }>({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
+
+  useLayoutEffect(() => {
+    function measurePill() {
+      if (activeDesktopIdx < 0) {
+        setDesktopPill((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const el = desktopItemRefs.current[activeDesktopIdx];
+      if (!el) return;
+      setDesktopPill({
+        left: el.offsetLeft,
+        width: el.offsetWidth,
+        visible: true,
+      });
+    }
+    measurePill();
+    window.addEventListener('resize', measurePill);
+    return () => window.removeEventListener('resize', measurePill);
+  }, [activeDesktopIdx]);
+
   const mobileTabs = [
     { href: '/dashboard', label: 'Beranda', icon: Home, matchExact: true },
     { href: '/dashboard/checkin', label: 'Scan QR', icon: QrCode, matchExact: false },
@@ -133,39 +168,46 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
               </div>
             </Link>
 
-            {/* Desktop Nav */}
-            <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
-              {navItems.map((item) => {
-                const active = matchesRoute(effectivePath, item.href, item.matchExact);
+            {/* Desktop Nav with Smooth Sliding Frosted Pill */}
+            <nav className="relative hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
+              {/* Animated Sliding Frosted Pill Indicator (Desktop) */}
+              <div
+                aria-hidden="true"
+                className="liquid-glass-pill-active pointer-events-none absolute inset-y-0 left-0 rounded-full transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transform: `translate3d(${desktopPill.left}px, 0, 0)`,
+                  width: `${desktopPill.width}px`,
+                  opacity: desktopPill.visible ? 1 : 0,
+                }}
+              />
+              {desktopTabs.map((item, idx) => {
+                const active = idx === activeDesktopIdx;
                 return (
                   <Link
                     key={item.href}
+                    ref={(el) => {
+                      desktopItemRefs.current[idx] = el;
+                    }}
                     href={item.href}
                     prefetch={true}
                     onClick={() => setPendingHref(item.href)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
-                      active
-                        ? 'liquid-glass-pill-active text-[#F4F9FC]'
-                        : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
+                      active ? 'text-[#F4F9FC]' : 'text-[#C6DCE6] hover:text-white'
                     }`}
                   >
-                    {item.label}
+                    {item.isScan && (
+                      <QrCode
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          active ? 'scale-105' : 'scale-100'
+                        }`}
+                        strokeWidth={active ? 2.2 : 1.9}
+                      />
+                    )}
+                    <span>{item.label}</span>
                   </Link>
                 );
               })}
-              <Link
-                href="/dashboard/checkin"
-                prefetch={true}
-                onClick={() => setPendingHref('/dashboard/checkin')}
-                className={`ml-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
-                  matchesRoute(effectivePath, '/dashboard/checkin', false)
-                    ? 'liquid-glass-pill-active text-[#F4F9FC]'
-                    : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <QrCode className="h-3.5 w-3.5" strokeWidth={2} />
-                <span>Scan QR</span>
-              </Link>
             </nav>
           </div>
 
