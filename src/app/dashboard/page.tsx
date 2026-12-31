@@ -80,15 +80,12 @@ export default function DashboardHomePage() {
       <section className="ocean-card-0 overflow-hidden rounded-3xl p-5 text-[#F4F9FC] sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#6EE7B7]">
-              Presensi Cepat Kamera HP
-            </p>
             <h1 className="text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
               Siap Presensi Rapat?
             </h1>
             <p className="max-w-md text-xs leading-relaxed text-[#A5BCC8] sm:text-sm">
-              Arahkan kamera HP ke QR Dinamis (~20 detik) di layar proyektor atau link Room untuk
-              check-in instan.
+              Arahkan kamera HP ke QR Dinamis di layar proyektor atau link Room untuk check-in
+              instan.
             </p>
           </div>
           <Link
@@ -156,11 +153,6 @@ export default function DashboardHomePage() {
             <p className="text-xs font-bold uppercase tracking-wider text-[#7C97A6]">
               {canCreateSession ? 'Aksi Cepat Admin PSDM' : 'Aksi Cepat'}
             </p>
-            <p className="mt-1 text-xs text-[#A5BCC8]">
-              {canCreateSession
-                ? 'Buat jadwal presensi rapat baru, buka layar proyektor, atau kelola sesi aktif.'
-                : 'Pantau jadwal rapat tim KKN, layar QR proyektor, dan rekap denda Anda.'}
-            </p>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             <Link
@@ -182,12 +174,7 @@ export default function DashboardHomePage() {
       {/* Active & Upcoming Meetings (Tier 2) */}
       <section className="ocean-card-2 rounded-3xl p-5">
         <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-extrabold text-[#F4F9FC]">Rapat Aktif &amp; Mendatang</h2>
-            <p className="text-xs text-[#A5BCC8]">
-              Buka layar Proyektor atau kelola kontrol Early Check-in &amp; Mulai Rapat.
-            </p>
-          </div>
+          <h2 className="text-base font-extrabold text-[#F4F9FC]">Rapat Aktif &amp; Mendatang</h2>
           <Link href="/dashboard/sessions" className="text-xs font-bold text-[#93C5FD] hover:underline">
             Semua Rapat →
           </Link>
