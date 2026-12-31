@@ -90,6 +90,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   const router = useRouter();
   const mainRef = useRef<HTMLElement | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   // State indikator Red Dot & Web Push
@@ -153,6 +154,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   useEffect(() => {
     setPendingHref(null);
     setPushMenuOpen(false);
+    setLogoutModalOpen(false);
     mainRef.current?.scrollTo({ top: 0, behavior: 'instant' });
     if (pathname.startsWith('/dashboard/sessions')) {
       void markSessionsSeen();
@@ -176,6 +178,16 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
       if (timer !== null) window.clearTimeout(timer);
     };
   }, []);
+
+  // Tutup modal konfirmasi keluar dengan tombol Escape
+  useEffect(() => {
+    if (!logoutModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loggingOut) setLogoutModalOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [logoutModalOpen, loggingOut]);
 
   // Tutup popover notifikasi saat klik di luar atau tekan Escape
   useEffect(() => {
@@ -591,9 +603,12 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => {
+                setPushMenuOpen(false);
+                setLogoutModalOpen(true);
+              }}
               disabled={loggingOut}
-              className="shrink-0 rounded-full border border-[#294959] bg-[#091720]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#C6DCE6] transition hover:bg-[#091720] hover:text-white disabled:opacity-50 sm:px-3 sm:text-xs"
+              className="shrink-0 rounded-full border border-[#8F3549] bg-[#4A1C28]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#FECDD3] transition hover:bg-[#612333] hover:text-white disabled:opacity-50 sm:px-3 sm:text-xs"
             >
               {loggingOut ? '...' : 'Keluar'}
             </button>
@@ -766,6 +781,59 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
           </nav>
         </div>
       </LayoutGroup>
+      {/* Modal Konfirmasi Keluar */}
+      <AnimatePresence>
+        {logoutModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => {
+              if (!loggingOut) setLogoutModalOpen(false);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#040B10]/70 px-4 backdrop-blur-sm"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="logout-dialog-title"
+              initial={{ opacity: 0, scale: 0.94, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 8 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+              onClick={(e) => e.stopPropagation()}
+              className="ocean-card-0 w-full max-w-sm rounded-3xl p-6 text-[#F4F9FC] shadow-2xl"
+            >
+              <h2 id="logout-dialog-title" className="text-lg font-extrabold tracking-[-0.02em]">
+                Keluar dari Akun?
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-[#A5BCC8]">
+                Anda perlu masuk kembali menggunakan kata sandi dan kode verifikasi email untuk
+                mengakses Sewangi QR.
+              </p>
+              <div className="mt-5 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={loggingOut}
+                  onClick={() => setLogoutModalOpen(false)}
+                  className="ocean-btn-secondary rounded-xl px-4 py-2.5 text-xs font-semibold transition disabled:opacity-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={loggingOut}
+                  onClick={handleLogout}
+                  className="rounded-xl border border-[#A8384F] bg-[#7F1D32] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#991B36] disabled:opacity-50"
+                >
+                  {loggingOut ? 'Keluar...' : 'Ya, Keluar'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
