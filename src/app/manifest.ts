@@ -20,19 +20,25 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#0A161E',
+    background_color: '#FFFFFF',
     theme_color: '#0A161E',
     icons: [
       {
-        src: '/apple-icon.png',
-        sizes: '180x180',
+        src: '/sewangi-logo-full.png',
+        sizes: '2000x2000',
         type: 'image/png',
+        purpose: 'any',
       },
       {
         src: '/icon.png',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
+      },
+      {
+        src: '/apple-icon.png',
+        sizes: '180x180',
+        type: 'image/png',
       },
     ],
   };
