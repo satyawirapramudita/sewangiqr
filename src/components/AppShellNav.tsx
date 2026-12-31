@@ -114,7 +114,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   }
 
   return (
-    <div className="min-h-screen text-[#F4F9FC]">
+    <div className="min-h-dvh text-[#F4F9FC]">
       {/* Floating Liquid Glass Top Header */}
       <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
         <header className="liquid-glass-bar mx-auto flex max-w-6xl items-center justify-between rounded-full px-3.5 py-2 backdrop-blur-2xl sm:px-5">

@@ -26,11 +26,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Luméa Dark Ocean Gradient Backdrop (Zero raster image overhead) */
+/* Luméa Dark Ocean Gradient Backdrop (Zero raster image overhead; avoid background-attachment:fixed on mobile Android PWA to prevent fixed-footer clipping) */
 .ocean-backdrop {
   background-color: #0a161e;
   background-image: linear-gradient(145deg, #0a161e 0%, #1c333f 52%, #385865 100%);
-  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+@media (min-width: 768px) {
+  .ocean-backdrop {
+    background-attachment: fixed;
+  }
 }
 
 /* Frosted Liquid Glass Chrome — STRICTLY for Navigation Bars & Floating Docks (60fps mobile-safe) */
@@ -135,11 +141,13 @@ body {
 
 /* Safe area bottom padding for floating mobile bottom dock */
 .pb-safe-nav {
-  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
 }
 
 .safe-bottom-bar {
-  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
 }
 
 /* Dark Ocean Shimmer Skeleton (60fps GPU transform-only animation) */

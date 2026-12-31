@@ -33,6 +33,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
+  viewportFit: 'cover',
   themeColor: '#0A161E',
 };
 
@@ -48,7 +49,7 @@ export default function RootLayout({
     <html lang="id" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="ocean-backdrop min-h-screen text-[#F4F9FC] antialiased selection:bg-[#ECF2F5]/25 selection:text-white"
+        className="ocean-backdrop min-h-dvh text-[#F4F9FC] antialiased selection:bg-[#ECF2F5]/25 selection:text-white"
       >
         {children}
       </body>
