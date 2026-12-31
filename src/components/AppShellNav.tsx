@@ -98,6 +98,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   const [vapidPublicKey, setVapidPublicKey] = useState<string | null>(null);
   const [pushState, setPushState] = useState<PushUiState>('idle');
   const [pushMenuOpen, setPushMenuOpen] = useState(false);
+  const [showLoginNotifPrompt, setShowLoginNotifPrompt] = useState(false);
   const [pushToast, setPushToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const pushMenuRef = useRef<HTMLDivElement | null>(null);
@@ -158,6 +159,23 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
     }
     void fetchBadges();
   }, [pathname, fetchBadges, markSessionsSeen]);
+
+  // Tampilkan pop-up prompt sederhana (non-interaktif) setiap kali user baru saja login
+  useEffect(() => {
+    let timer: number | null = null;
+    try {
+      if (window.sessionStorage.getItem('sewangi_just_logged_in') === '1') {
+        window.sessionStorage.removeItem('sewangi_just_logged_in');
+        setShowLoginNotifPrompt(true);
+        timer = window.setTimeout(() => setShowLoginNotifPrompt(false), 6500);
+      }
+    } catch {
+      // Abaikan jika sessionStorage tidak tersedia
+    }
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, []);
 
   // Tutup popover notifikasi saat klik di luar atau tekan Escape
   useEffect(() => {
@@ -545,7 +563,10 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
               <button
                 ref={bellBtnRef}
                 type="button"
-                onClick={() => setPushMenuOpen((prev) => !prev)}
+                onClick={() => {
+                  setShowLoginNotifPrompt(false);
+                  setPushMenuOpen((prev) => !prev);
+                }}
                 aria-expanded={pushMenuOpen}
                 aria-haspopup="dialog"
                 title="Pengaturan Notifikasi"
@@ -638,6 +659,28 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
             )}
           </AnimatePresence>
         </div>
+
+        {/* Pop-up sederhana (non-interaktif, tanpa liquid glass) setiap kali user login */}
+        <AnimatePresence>
+          {showLoginNotifPrompt && !pushMenuOpen && (
+            <motion.div
+              role="status"
+              aria-live="polite"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="pointer-events-none mx-auto mt-2.5 flex w-full max-w-6xl justify-center sm:justify-end"
+            >
+              <div className="flex max-w-sm items-center gap-2.5 rounded-2xl border border-[#2E5263] bg-[#0F2430] px-4 py-3 text-xs text-[#F4F9FC] shadow-xl">
+                <Bell className="h-4 w-4 shrink-0 text-[#93C5FD]" />
+                <p className="leading-snug">
+                  Tekan ikon lonceng di atas untuk mengaktifkan notifikasi rapat &amp; denda.
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {pushToast && (
           <div className="pointer-events-none mx-auto mt-2 flex max-w-md justify-center">
