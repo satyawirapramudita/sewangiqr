@@ -101,22 +101,13 @@ function CheckinFlowInner({ embeddedInShell = false }: CheckinFlowClientProps) {
           </span>
         </div>
       ) : (
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#F4F9FC]">
-              Scan QR Presensi
-            </h1>
-            <p className="text-xs text-[#A5BCC8]">
-              Arahkan kamera HP ke QR dinamis di layar proyektor rapat.
-            </p>
-          </div>
-          <Link
-            href="/dashboard"
-            prefetch={true}
-            className="ocean-btn-secondary shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
-          >
-            ← Beranda
-          </Link>
+        <div>
+          <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#F4F9FC]">
+            Scan QR Presensi
+          </h1>
+          <p className="text-xs text-[#A5BCC8]">
+            Arahkan kamera HP ke QR dinamis di layar proyektor rapat.
+          </p>
         </div>
       )}
 

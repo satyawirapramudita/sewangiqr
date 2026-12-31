@@ -99,75 +99,51 @@ export default function DashboardHomePage() {
         </div>
       </section>
 
-      {/* Personal Monthly ROTG Card + Quick Actions (Tier 1) */}
-      <section className="grid gap-4 md:grid-cols-12">
-        <div className="ocean-card-1 rounded-3xl p-5 md:col-span-7">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#A5BCC8]">
-                Denda ROTG Saya •{' '}
-                {report ? formatMonthLabelId(report.selectedPeriodMonth) : 'Bulan Ini'}
-              </p>
-              <div className="mt-1.5">
-                {loading ? (
-                  <SkeletonBlock className="h-9 w-36 rounded-lg" />
-                ) : (
-                  <p className="text-3xl font-extrabold tracking-[-0.02em] text-[#ECF2F5]">
-                    {formatRupiah(myDues?.totalRotgAmount ?? 0)}
-                  </p>
-                )}
-              </div>
+      {/* Personal Monthly ROTG Card (Tier 1) */}
+      <section className="ocean-card-1 rounded-3xl p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#A5BCC8]">
+              Denda ROTG Saya •{' '}
+              {report ? formatMonthLabelId(report.selectedPeriodMonth) : 'Bulan Ini'}
+            </p>
+            <div className="mt-1.5">
+              {loading ? (
+                <SkeletonBlock className="h-9 w-36 rounded-lg" />
+              ) : (
+                <p className="text-3xl font-extrabold tracking-[-0.02em] text-[#ECF2F5]">
+                  {formatRupiah(myDues?.totalRotgAmount ?? 0)}
+                </p>
+              )}
             </div>
-            {loading ? (
-              <SkeletonBlock className="h-6 w-24 shrink-0 rounded-full" />
-            ) : (
-              <span
-                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold ${
-                  !hasFine
-                    ? 'border-[#226650] bg-[#133A2E] text-[#6EE7B7]'
-                    : myDues?.isPaid
-                    ? 'border-[#226650] bg-[#133A2E] text-[#6EE7B7]'
-                    : 'border-[#7A2E3F] bg-[#3D1822] text-[#FDA4AF]'
-                }`}
-              >
-                {!hasFine ? 'Bebas Denda' : myDues?.isPaid ? '✓ LUNAS' : 'BELUM LUNAS'}
-              </span>
-            )}
           </div>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#2E5263] pt-3 text-xs text-[#A5BCC8]">
-            <span>
-              Ditagihkan bersama iuran{' '}
-              <strong className="text-[#F4F9FC]">
-                {report ? formatMonthLabelId(report.duesBillingMonth) : 'Bulan Berikutnya'}
-              </strong>
+          {loading ? (
+            <SkeletonBlock className="h-6 w-24 shrink-0 rounded-full" />
+          ) : (
+            <span
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold ${
+                !hasFine
+                  ? 'border-[#226650] bg-[#133A2E] text-[#6EE7B7]'
+                  : myDues?.isPaid
+                  ? 'border-[#226650] bg-[#133A2E] text-[#6EE7B7]'
+                  : 'border-[#7A2E3F] bg-[#3D1822] text-[#FDA4AF]'
+              }`}
+            >
+              {!hasFine ? 'Bebas Denda' : myDues?.isPaid ? '✓ LUNAS' : 'BELUM LUNAS'}
             </span>
-            <Link href="/dashboard/dues" className="font-bold text-[#93C5FD] hover:underline">
-              Lihat Rincian Denda Saya →
-            </Link>
-          </div>
+          )}
         </div>
 
-        <div className="ocean-card-1 flex flex-col justify-between rounded-3xl p-5 md:col-span-5">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#7C97A6]">
-              {canCreateSession ? 'Aksi Cepat Admin PSDM' : 'Aksi Cepat'}
-            </p>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <Link
-              href="/dashboard/sessions"
-              className="ocean-btn-primary rounded-2xl px-3 py-2.5 text-center text-xs font-bold transition"
-            >
-              {canCreateSession ? '+ Buat Rapat' : 'Lihat Rapat'}
-            </Link>
-            <Link
-              href={report?.canTogglePayment ? '/dashboard/dues/manage' : '/dashboard/dues'}
-              className="ocean-btn-secondary rounded-2xl px-3 py-2.5 text-center text-xs font-bold transition"
-            >
-              {report?.canTogglePayment ? 'Kelola Denda' : 'Denda Saya'}
-            </Link>
-          </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#2E5263] pt-3 text-xs text-[#A5BCC8]">
+          <span>
+            Ditagihkan bersama iuran{' '}
+            <strong className="text-[#F4F9FC]">
+              {report ? formatMonthLabelId(report.duesBillingMonth) : 'Bulan Berikutnya'}
+            </strong>
+          </span>
+          <Link href="/dashboard/dues" className="font-bold text-[#93C5FD] hover:underline">
+            Lihat Rincian Denda Saya →
+          </Link>
         </div>
       </section>
 
