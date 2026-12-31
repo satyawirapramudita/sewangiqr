@@ -103,7 +103,7 @@ export default function DashboardHomePage() {
       <section className="grid gap-4 md:grid-cols-12">
         <div className="ocean-card-1 rounded-3xl p-5 md:col-span-7">
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-[#A5BCC8]">
                 Denda ROTG Saya •{' '}
                 {report ? formatMonthLabelId(report.selectedPeriodMonth) : 'Bulan Ini'}
@@ -119,10 +119,10 @@ export default function DashboardHomePage() {
               </div>
             </div>
             {loading ? (
-              <SkeletonBlock className="h-6 w-24 rounded-full" />
+              <SkeletonBlock className="h-6 w-24 shrink-0 rounded-full" />
             ) : (
               <span
-                className={`rounded-full border px-3 py-1 text-xs font-bold ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold ${
                   !hasFine
                     ? 'border-[#226650] bg-[#133A2E] text-[#6EE7B7]'
                     : myDues?.isPaid
