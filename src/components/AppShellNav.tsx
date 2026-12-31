@@ -17,7 +17,7 @@ import {
   QrCode,
   Shield,
 } from 'lucide-react';
-import { LayoutGroup, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -97,8 +97,11 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   const [hasDuesDot, setHasDuesDot] = useState(false);
   const [vapidPublicKey, setVapidPublicKey] = useState<string | null>(null);
   const [pushState, setPushState] = useState<PushUiState>('idle');
+  const [pushMenuOpen, setPushMenuOpen] = useState(false);
   const [pushToast, setPushToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const pushMenuRef = useRef<HTMLDivElement | null>(null);
+  const bellBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const showToast = useCallback((message: string) => {
     setPushToast(message);
@@ -148,12 +151,37 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
   useEffect(() => {
     setPendingHref(null);
+    setPushMenuOpen(false);
     mainRef.current?.scrollTo({ top: 0, behavior: 'instant' });
     if (pathname.startsWith('/dashboard/sessions')) {
       void markSessionsSeen();
     }
     void fetchBadges();
   }, [pathname, fetchBadges, markSessionsSeen]);
+
+  // Tutup popover notifikasi saat klik di luar atau tekan Escape
+  useEffect(() => {
+    if (!pushMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (
+        target &&
+        !pushMenuRef.current?.contains(target) &&
+        !bellBtnRef.current?.contains(target)
+      ) {
+        setPushMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPushMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [pushMenuOpen]);
 
   // Refresh badge saat tab kembali aktif atau setiap 60 detik
   useEffect(() => {
@@ -214,7 +242,8 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   }, []);
 
   /**
-   * Mengaktifkan atau menonaktifkan Web Push Notification pada perangkat ini.
+   * Mengaktifkan atau menonaktifkan Web Push Notification dari slider Liquid Glass.
+   * Setiap kali diaktifkan, selalu memanggil `Notification.requestPermission()` (desktop & mobile).
    */
   async function handleTogglePush() {
     if (pushState === 'busy') return;
@@ -222,48 +251,66 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
       showToast('Browser/perangkat ini belum mendukung Web Push Notification.');
       return;
     }
-    if (pushState === 'denied') {
-      showToast('Izin notifikasi diblokir. Aktifkan di pengaturan browser/HP Anda.');
-      return;
-    }
 
+    const turningOff = pushState === 'subscribed';
     setPushState('busy');
     try {
       const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
       await navigator.serviceWorker.ready;
       const existing = await registration.pushManager.getSubscription();
 
-      if (existing) {
-        const endpoint = existing.endpoint;
-        await existing.unsubscribe();
-        await fetch('/api/notifications/subscribe', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ endpoint }),
-        });
+      if (turningOff) {
+        if (existing) {
+          const endpoint = existing.endpoint;
+          await existing.unsubscribe();
+          await fetch('/api/notifications/subscribe', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint }),
+          });
+        }
         setPushState('idle');
         showToast('Notifikasi perangkat dinonaktifkan.');
         return;
       }
 
-      const publicKey = vapidPublicKey ?? process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null;
+      // Selalu kirim request izin notifikasi setiap kali pengguna menyalakan slider (Desktop & Mobile)
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setPushState(permission === 'denied' ? 'denied' : 'idle');
+        showToast(
+          permission === 'denied'
+            ? 'Izin notifikasi diblokir. Aktifkan di pengaturan browser/HP Anda.'
+            : 'Izin notifikasi tidak diberikan.'
+        );
+        return;
+      }
+
+      let publicKey = vapidPublicKey ?? process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null;
+      if (!publicKey) {
+        const badgeRes = await fetch('/api/notifications/badges', { cache: 'no-store' });
+        if (badgeRes.ok) {
+          const badgeJson = (await badgeRes.json()) as {
+            success?: boolean;
+            data?: { vapidPublicKey?: string | null };
+          };
+          publicKey = badgeJson.data?.vapidPublicKey ?? null;
+          if (publicKey) setVapidPublicKey(publicKey);
+        }
+      }
+
       if (!publicKey) {
         setPushState('idle');
         showToast('Konfigurasi VAPID server belum aktif.');
         return;
       }
 
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') {
-        setPushState(permission === 'denied' ? 'denied' : 'idle');
-        showToast('Izin notifikasi tidak diberikan.');
-        return;
-      }
-
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey),
-      });
+      const subscription =
+        existing ??
+        (await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(publicKey),
+        }));
       const json = subscription.toJSON();
       if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
         throw new Error('Data langganan push tidak lengkap.');
@@ -484,28 +531,20 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
             {pushState !== 'unsupported' && (
               <button
+                ref={bellBtnRef}
                 type="button"
-                onClick={handleTogglePush}
-                disabled={pushState === 'busy'}
-                title={
-                  pushState === 'subscribed'
-                    ? 'Notifikasi aktif — klik untuk menonaktifkan'
-                    : pushState === 'denied'
-                      ? 'Izin notifikasi diblokir di browser/HP'
-                      : 'Aktifkan notifikasi perangkat'
-                }
-                aria-label={
-                  pushState === 'subscribed'
-                    ? 'Nonaktifkan notifikasi perangkat'
-                    : 'Aktifkan notifikasi perangkat'
-                }
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition disabled:opacity-50 ${
+                onClick={() => setPushMenuOpen((prev) => !prev)}
+                aria-expanded={pushMenuOpen}
+                aria-haspopup="dialog"
+                title="Pengaturan Notifikasi"
+                aria-label="Buka pengaturan notifikasi"
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition ${
                   pushState === 'subscribed'
                     ? 'border-[#226650] bg-[#133A2E]/90 text-[#6EE7B7] hover:bg-[#133A2E]'
                     : pushState === 'denied'
                       ? 'border-[#7A2E3F] bg-[#3D1822]/85 text-[#FDA4AF]'
                       : 'border-[#294959] bg-[#091720]/85 text-[#C6DCE6] hover:bg-[#091720] hover:text-white'
-                }`}
+                } ${pushMenuOpen ? 'ring-2 ring-[#7EC8E3]/50' : ''}`}
               >
                 {pushState === 'subscribed' ? (
                   <BellRing className="h-3.5 w-3.5" />
@@ -527,6 +566,62 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
             </button>
           </div>
         </header>
+
+        {/* Liquid Glass Notification Slider Popover */}
+        <div className="mx-auto w-full max-w-6xl">
+          <AnimatePresence>
+            {pushMenuOpen && (
+              <motion.div
+                ref={pushMenuRef}
+                role="dialog"
+                aria-label="Pengaturan Notifikasi Perangkat"
+                initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                className="liquid-glass-bar pointer-events-auto mt-2.5 w-full rounded-[26px] px-4 py-3.5 backdrop-blur-2xl sm:ml-auto sm:w-80"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#F4F9FC]">Notifikasi Perangkat</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#A5BCC8]">
+                      {pushState === 'subscribed'
+                        ? 'Aktif — rapat & denda masuk ke perangkat ini'
+                        : pushState === 'busy'
+                          ? 'Memproses izin notifikasi...'
+                          : pushState === 'denied'
+                            ? 'Izin diblokir browser/HP. Aktifkan di pengaturan.'
+                            : 'Nonaktif — geser untuk izinkan notifikasi'}
+                    </p>
+                  </div>
+
+                  {/* iOS-Style Liquid Glass Toggle Slider */}
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={pushState === 'subscribed'}
+                    aria-label="Aktifkan atau nonaktifkan notifikasi perangkat"
+                    disabled={pushState === 'busy'}
+                    onClick={handleTogglePush}
+                    className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border p-1 transition-colors duration-200 disabled:cursor-wait disabled:opacity-60 ${
+                      pushState === 'subscribed'
+                        ? 'border-[#34D399]/60 bg-[#10B981]/85 shadow-[inset_0_1px_2px_rgba(255,255,255,0.35)]'
+                        : 'border-white/20 bg-white/15 shadow-[inset_0_1px_3px_rgba(0,0,0,0.35)]'
+                    }`}
+                  >
+                    <motion.span
+                      layout
+                      transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+                      className={`block h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.35)] ${
+                        pushState === 'subscribed' ? 'ml-auto' : 'mr-auto'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {pushToast && (
           <div className="pointer-events-none mx-auto mt-2 flex max-w-md justify-center">
