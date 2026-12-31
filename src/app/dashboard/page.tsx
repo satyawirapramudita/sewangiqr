@@ -149,9 +149,14 @@ export default function DashboardHomePage() {
 
       {/* Active & Upcoming Meetings (Tier 2) */}
       <section className="ocean-card-2 rounded-3xl p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-[#F4F9FC]">Rapat Aktif &amp; Mendatang</h2>
-          <Link href="/dashboard/sessions" className="text-xs font-bold text-[#93C5FD] hover:underline">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="min-w-0 text-sm font-extrabold text-[#F4F9FC] sm:text-base">
+            Rapat Aktif &amp; Mendatang
+          </h2>
+          <Link
+            href="/dashboard/sessions"
+            className="shrink-0 whitespace-nowrap text-xs font-bold text-[#93C5FD] hover:underline"
+          >
             Semua Rapat →
           </Link>
         </div>
