@@ -141,11 +141,11 @@ body {
 
 /* Safe area bottom padding for floating mobile bottom dock */
 .pb-safe-nav {
-  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .safe-bottom-bar {
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   transform: translate3d(0, 0, 0);
   -webkit-transform: translate3d(0, 0, 0);
 }

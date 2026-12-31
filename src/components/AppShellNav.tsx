@@ -136,7 +136,9 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                 />
               </div>
               <div className="leading-tight">
-                <p className="text-sm font-extrabold tracking-tight text-[#F4F9FC]">Sewangi QR</p>
+                <p className="whitespace-nowrap text-sm font-extrabold tracking-tight text-[#F4F9FC]">
+                  Sewangi QR
+                </p>
                 <p className="text-[11px] font-medium text-[#A5BCC8]">{profile.division}</p>
               </div>
             </Link>
@@ -220,51 +222,53 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
       {/* Floating Liquid Glass Mobile Bottom Dock with Spring Physics layoutId Morph */}
       <LayoutGroup id="mobile-glass-dock">
-        <nav
-          aria-label="Navigasi Bawah Mobile"
-          className="safe-bottom-bar liquid-glass-bar fixed inset-x-3 z-40 mx-auto max-w-md rounded-full p-1.5 backdrop-blur-2xl md:hidden"
-        >
-          <div
-            className={`relative grid items-center ${
-              mobileTabs.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
-            }`}
+        <div className="safe-bottom-bar pointer-events-none fixed inset-x-0 z-40 px-3 md:hidden">
+          <nav
+            aria-label="Navigasi Bawah Mobile"
+            className="liquid-glass-bar pointer-events-auto mx-auto w-full max-w-md rounded-full p-1.5 backdrop-blur-2xl"
           >
-            {mobileTabs.map((tab) => {
-              const Icon = tab.icon;
-              const active = matchesRoute(effectivePath, tab.href, tab.matchExact);
-              return (
-                <Link
-                  key={tab.href}
-                  href={tab.href}
-                  prefetch={true}
-                  onClick={() => setPendingHref(tab.href)}
-                  aria-current={active ? 'page' : undefined}
-                  className="relative flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold"
-                >
-                  {active && (
-                    <motion.div
-                      layoutId="mobile-glass-pill"
-                      transition={SPRING_MOBILE}
-                      aria-hidden="true"
-                      className="liquid-glass-pill-active pointer-events-none absolute inset-0 rounded-full"
-                    />
-                  )}
-                  <motion.span
-                    whileTap={{ scale: 0.9 }}
-                    animate={{ scale: active ? 1.08 : 1, y: active ? -1 : 0 }}
-                    transition={SPRING_MOBILE}
-                    className={`relative z-10 flex flex-col items-center transition-colors duration-200 ${
-                      active ? 'text-[#F4F9FC]' : 'text-[#A5BCC8] hover:text-white'
-                    }`}
+            <div
+              className={`relative grid items-center ${
+                mobileTabs.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
+              }`}
+            >
+              {mobileTabs.map((tab) => {
+                const Icon = tab.icon;
+                const active = matchesRoute(effectivePath, tab.href, tab.matchExact);
+                return (
+                  <Link
+                    key={tab.href}
+                    href={tab.href}
+                    prefetch={true}
+                    onClick={() => setPendingHref(tab.href)}
+                    aria-current={active ? 'page' : undefined}
+                    className="relative flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold"
                   >
-                    <Icon className="h-4.5 w-4.5" strokeWidth={active ? 2.2 : 1.9} />
-                    <span className="mt-0.5">{tab.label}</span>
-                  </motion.span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
+                    {active && (
+                      <motion.div
+                        layoutId="mobile-glass-pill"
+                        transition={SPRING_MOBILE}
+                        aria-hidden="true"
+                        className="liquid-glass-pill-active pointer-events-none absolute inset-0 rounded-full"
+                      />
+                    )}
+                    <motion.span
+                      whileTap={{ scale: 0.9 }}
+                      animate={{ scale: active ? 1.08 : 1, y: active ? -1 : 0 }}
+                      transition={SPRING_MOBILE}
+                      className={`relative z-10 flex flex-col items-center transition-colors duration-200 ${
+                        active ? 'text-[#F4F9FC]' : 'text-[#A5BCC8] hover:text-white'
+                      }`}
+                    >
+                      <Icon className="h-4.5 w-4.5" strokeWidth={active ? 2.2 : 1.9} />
+                      <span className="mt-0.5">{tab.label}</span>
+                    </motion.span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
       </LayoutGroup>
     </div>
   );
