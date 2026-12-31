@@ -105,7 +105,7 @@ export default function AccountProfilePage() {
   }
 
   if (loading) {
-    return <div className="p-10 text-center text-xs text-slate-400">Memuat profil akun...</div>;
+    return <div className="p-10 text-center text-xs text-[#A5BCC8]">Memuat profil akun...</div>;
   }
 
   const roleBadge = profile ? getRoleBadge(profile.role) : null;
@@ -117,8 +117,8 @@ export default function AccountProfilePage() {
     <div className="mx-auto max-w-2xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Edit Akun Saya</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#F4F9FC] sm:text-2xl">Edit Akun Saya</h1>
+          <p className="text-xs text-[#A5BCC8]">
             Perbarui identitas akun, email aktif untuk kode verifikasi 2FA, divisi, atau kata sandi
             Anda.
           </p>
@@ -136,8 +136,8 @@ export default function AccountProfilePage() {
         <div
           className={`rounded-xl border px-4 py-3 text-xs font-semibold ${
             banner.tone === 'ok'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-rose-200 bg-rose-50 text-rose-800'
+              ? 'border-[#226650] bg-[#133A2E] text-[#6EE7B7]'
+              : 'border-[#7A2E3F] bg-[#3D1822] text-[#FDA4AF]'
           }`}
         >
           {banner.text}
@@ -146,11 +146,11 @@ export default function AccountProfilePage() {
 
       <form
         onSubmit={handleSave}
-        className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        className="ocean-card-0 space-y-5 rounded-3xl p-5 sm:p-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="prof-name" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label htmlFor="prof-name" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
               Nama Lengkap
             </label>
             <input
@@ -160,12 +160,12 @@ export default function AccountProfilePage() {
               minLength={2}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="prof-user" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label htmlFor="prof-user" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
               Username
             </label>
             <input
@@ -176,12 +176,12 @@ export default function AccountProfilePage() {
               onChange={(e) =>
                 setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))
               }
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="prof-div" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label htmlFor="prof-div" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
               Divisi
             </label>
             <select
@@ -189,7 +189,7 @@ export default function AccountProfilePage() {
               required
               value={division}
               onChange={(e) => setDivision(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             >
               {divisionOptions.map((div) => (
                 <option key={div} value={div}>
@@ -200,7 +200,7 @@ export default function AccountProfilePage() {
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="prof-email" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label htmlFor="prof-email" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
               Email Aktif (tujuan pengiriman kode OTP 4 digit saat login)
             </label>
             <input
@@ -209,21 +209,21 @@ export default function AccountProfilePage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
         </div>
 
         {/* Optional Password Change */}
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <p className="text-xs font-bold text-slate-800">
+        <div className="ocean-card-1 space-y-3 rounded-2xl p-4">
+          <p className="text-xs font-bold text-[#F4F9FC]">
             Ganti Password (Opsional — kosongkan jika tidak ingin mengubah)
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="prof-cur-pw"
-                className="mb-1 block text-[11px] font-semibold text-slate-600"
+                className="mb-1 block text-[11px] font-semibold text-[#A5BCC8]"
               >
                 Password Saat Ini
               </label>
@@ -234,13 +234,13 @@ export default function AccountProfilePage() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Wajib jika ganti password"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-teal-500 focus:outline-none"
+                className="ocean-input w-full rounded-xl px-3 py-2 text-xs"
               />
             </div>
             <div>
               <label
                 htmlFor="prof-new-pw"
-                className="mb-1 block text-[11px] font-semibold text-slate-600"
+                className="mb-1 block text-[11px] font-semibold text-[#A5BCC8]"
               >
                 Password Baru (min. 8 karakter)
               </label>
@@ -252,7 +252,7 @@ export default function AccountProfilePage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Minimal 8 karakter"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-teal-500 focus:outline-none"
+                className="ocean-input w-full rounded-xl px-3 py-2 text-xs"
               />
             </div>
           </div>
@@ -262,7 +262,7 @@ export default function AccountProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className="ocean-btn-primary rounded-2xl px-5 py-2.5 text-xs font-bold transition disabled:opacity-60"
           >
             {saving ? 'Menyimpan...' : 'Simpan Perubahan Akun'}
           </button>

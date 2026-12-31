@@ -81,21 +81,21 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+    <div className="min-h-screen text-[#F4F9FC]">
+      {/* Floating Liquid Glass Top Header */}
+      <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
+        <header className="liquid-glass-bar mx-auto flex max-w-6xl items-center justify-between rounded-full px-3.5 py-2 sm:px-5">
           <div className="flex items-center gap-4">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <div
                 aria-label={`Inisial ${profile.full_name}`}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-sm font-extrabold tracking-wide text-teal-400"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#4D768A] bg-[#091720] text-xs font-extrabold tracking-wide text-[#ECF2F5]"
               >
                 {accountInitials}
               </div>
               <div className="leading-tight">
-                <p className="text-sm font-extrabold tracking-tight text-slate-900">Sewangi QR</p>
-                <p className="text-[11px] text-slate-500">{profile.division}</p>
+                <p className="text-sm font-extrabold tracking-tight text-[#F4F9FC]">Sewangi QR</p>
+                <p className="text-[11px] font-medium text-[#A5BCC8]">{profile.division}</p>
               </div>
             </Link>
 
@@ -107,10 +107,10 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       active
-                        ? 'bg-slate-900 text-white'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                        ? 'liquid-glass-pill-active text-[#F4F9FC]'
+                        : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     {item.label}
@@ -119,21 +119,21 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
               })}
               <Link
                 href="/checkin"
-                className="ml-2 inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-teal-500"
+                className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#C6DCE6] transition hover:bg-white/10 hover:text-white"
               >
-                <QrCode className="h-4 w-4" strokeWidth={2} />
+                <QrCode className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>Scan QR</span>
               </Link>
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Link
               href="/dashboard/profile"
               title="Edit Akun Saya"
-              className="rounded-xl px-2 py-1 text-right transition hover:bg-slate-100"
+              className="rounded-full px-2.5 py-1 text-right transition hover:bg-white/10"
             >
-              <p className="max-w-[130px] truncate text-xs font-bold text-slate-900 sm:max-w-none">
+              <p className="max-w-[115px] truncate text-xs font-bold text-[#F4F9FC] sm:max-w-none">
                 {profile.full_name}
               </p>
               <span
@@ -146,91 +146,91 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+              className="rounded-full border border-[#294959] bg-[#091720]/85 px-3 py-1.5 text-xs font-semibold text-[#C6DCE6] transition hover:bg-[#091720] hover:text-white disabled:opacity-50"
             >
               {loggingOut ? '...' : 'Keluar'}
             </button>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       {/* Main Content */}
       <main className="pb-safe-nav mx-auto max-w-6xl px-4 py-5 sm:px-6 md:pb-10">{children}</main>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Floating Liquid Glass Mobile Bottom Dock */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="safe-bottom-bar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-1.5 pt-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur md:hidden"
+        className="safe-bottom-bar liquid-glass-bar fixed inset-x-3 z-40 mx-auto max-w-md rounded-full px-2 py-1.5 md:hidden"
       >
         <div
-          className={`mx-auto grid max-w-md items-center gap-1 ${
+          className={`grid items-center gap-1 ${
             isAdmin || canManageDues ? 'grid-cols-5' : 'grid-cols-4'
           }`}
         >
           <Link
             href="/dashboard"
             aria-current={isActive('/dashboard', true) ? 'page' : undefined}
-            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+            className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
               isActive('/dashboard', true)
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                ? 'liquid-glass-pill-active text-[#F4F9FC]'
+                : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
             }`}
           >
-            <Home className="h-5 w-5" strokeWidth={2} />
-            <span className="mt-1">Beranda</span>
+            <Home className="h-4.5 w-4.5" strokeWidth={2} />
+            <span className="mt-0.5">Beranda</span>
           </Link>
 
           <Link
             href="/checkin"
             aria-current={isActive('/checkin', false) ? 'page' : undefined}
-            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+            className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
               isActive('/checkin', false)
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                ? 'liquid-glass-pill-active text-[#F4F9FC]'
+                : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
             }`}
           >
-            <QrCode className="h-5 w-5" strokeWidth={2} />
-            <span className="mt-1">Scan QR</span>
+            <QrCode className="h-4.5 w-4.5" strokeWidth={2} />
+            <span className="mt-0.5">Scan QR</span>
           </Link>
 
           <Link
             href="/dashboard/sessions"
             aria-current={isActive('/dashboard/sessions', false) ? 'page' : undefined}
-            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+            className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
               isActive('/dashboard/sessions', false)
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                ? 'liquid-glass-pill-active text-[#F4F9FC]'
+                : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
             }`}
           >
-            <Calendar className="h-5 w-5" strokeWidth={2} />
-            <span className="mt-1">Rapat</span>
+            <Calendar className="h-4.5 w-4.5" strokeWidth={2} />
+            <span className="mt-0.5">Rapat</span>
           </Link>
 
           <Link
             href="/dashboard/dues"
             aria-current={isActive('/dashboard/dues', true) ? 'page' : undefined}
-            className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+            className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
               isActive('/dashboard/dues', true)
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                ? 'liquid-glass-pill-active text-[#F4F9FC]'
+                : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
             }`}
           >
-            <DollarSign className="h-5 w-5" strokeWidth={2} />
-            <span className="mt-1">Denda</span>
+            <DollarSign className="h-4.5 w-4.5" strokeWidth={2} />
+            <span className="mt-0.5">Denda</span>
           </Link>
 
           {canManageDues && (
             <Link
               href="/dashboard/dues/manage"
               aria-current={isActive('/dashboard/dues/manage', false) ? 'page' : undefined}
-              className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+              className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
                 isActive('/dashboard/dues/manage', false)
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'liquid-glass-pill-active text-[#F4F9FC]'
+                  : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
               }`}
             >
-              <ClipboardCheck className="h-5 w-5" strokeWidth={2} />
-              <span className="mt-1">Kelola</span>
+              <ClipboardCheck className="h-4.5 w-4.5" strokeWidth={2} />
+              <span className="mt-0.5">Kelola</span>
             </Link>
           )}
 
@@ -238,14 +238,14 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
             <Link
               href="/dashboard/admin"
               aria-current={isActive('/dashboard/admin', false) ? 'page' : undefined}
-              className={`flex flex-col items-center rounded-xl py-1.5 text-[10px] font-bold transition ${
+              className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
                 isActive('/dashboard/admin', false)
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'liquid-glass-pill-active text-[#F4F9FC]'
+                  : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
               }`}
             >
-              <Shield className="h-5 w-5" strokeWidth={2} />
-              <span className="mt-1">Admin</span>
+              <Shield className="h-4.5 w-4.5" strokeWidth={2} />
+              <span className="mt-0.5">Admin</span>
             </Link>
           )}
         </div>

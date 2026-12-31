@@ -304,14 +304,14 @@ export default function AdminPsdmConsolePage() {
   }
 
   if (loading) {
-    return <div className="p-10 text-center text-xs text-slate-400">Memuat konsol Admin PSDM...</div>;
+    return <div className="p-10 text-center text-xs text-[#A5BCC8]">Memuat konsol Admin PSDM...</div>;
   }
 
   if (forbidden) {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
-        <p className="text-sm font-bold text-rose-800">Akses Ditolak (Khusus Admin Divisi PSDM)</p>
-        <p className="mt-1 text-xs text-rose-700">
+      <div className="rounded-3xl border border-[#7A2E3F] bg-[#3D1822] p-8 text-center">
+        <p className="text-sm font-bold text-[#FDA4AF]">Akses Ditolak (Khusus Admin Divisi PSDM)</p>
+        <p className="mt-1 text-xs text-[#FECDD3]">
           Halaman ini hanya dapat diakses oleh pengguna dengan peran ADMIN_PSDM.
         </p>
       </div>
@@ -322,8 +322,8 @@ export default function AdminPsdmConsolePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Konsol Admin PSDM</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#F4F9FC] sm:text-2xl">Konsol Admin PSDM</h1>
+          <p className="text-xs text-[#A5BCC8]">
             Kelola akun &amp; peran (Anggota / Bendahara / PSDM), Kode Undangan Tim, Default ROTG,
             dan Outbox Google Sheets.
           </p>
@@ -332,7 +332,7 @@ export default function AdminPsdmConsolePage() {
           type="button"
           disabled={busy}
           onClick={handleGlobalResync}
-          className="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50"
+          className="ocean-btn-primary rounded-2xl px-4 py-2.5 text-xs font-bold transition disabled:opacity-50"
         >
           ↻ Global Re-Sync Google Sheets
         </button>
@@ -342,29 +342,29 @@ export default function AdminPsdmConsolePage() {
         <div
           className={`rounded-xl border px-4 py-3 text-xs font-semibold ${
             banner.tone === 'ok'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-rose-200 bg-rose-50 text-rose-800'
+              ? 'border-[#226650] bg-[#133A2E] text-[#6EE7B7]'
+              : 'border-[#7A2E3F] bg-[#3D1822] text-[#FDA4AF]'
           }`}
         >
           {banner.text}
         </div>
       )}
 
-      {/* Organization Settings + Default ROTG */}
+      {/* Organization Settings + Default ROTG (Tier 0) */}
       <form
         onSubmit={handleSaveSettings}
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="ocean-card-0 space-y-4 rounded-3xl p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-extrabold text-slate-900">
+          <h2 className="text-sm font-extrabold text-[#F4F9FC]">
             Pengaturan Tim, Kode Undangan &amp; Default ROTG
           </h2>
           {settings && (
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+              className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
                 settings.googleSheetsConfigured
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-amber-100 text-amber-800'
+                  ? 'border-[#226650] bg-[#133A2E] text-[#6EE7B7]'
+                  : 'border-[#664B1F] bg-[#3A2B12] text-[#FCD34D]'
               }`}
             >
               G-Sheets: {settings.googleSheetsConfigured ? `Aktif (${settings.googleSpreadsheetTab})` : 'Belum Dikonfigurasi (.env)'}
@@ -374,18 +374,18 @@ export default function AdminPsdmConsolePage() {
 
         <div className="grid gap-3.5 sm:grid-cols-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Nama Tim KKN</label>
+            <label className="mb-1 block text-xs font-semibold text-[#A5BCC8]">Nama Tim KKN</label>
             <input
               type="text"
               required
               value={teamName}
               onChange={(e) => setTeamName(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+              className="ocean-input w-full rounded-xl px-3 py-2 text-xs"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
               Putar Kode Undangan Tim Baru (Opsional)
             </label>
             <input
@@ -393,71 +393,71 @@ export default function AdminPsdmConsolePage() {
               value={newInviteCode}
               onChange={(e) => setNewInviteCode(e.target.value)}
               placeholder={settings?.hasInviteCodeConfigured ? 'Sudah diatur (isi untuk ganti)' : 'Buat kode minimal 4 karakter'}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs"
+              className="ocean-input w-full rounded-xl px-3 py-2 font-mono text-xs"
             />
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-            <span className="text-xs font-semibold text-slate-700">Izinkan Daftar via Kode Tim</span>
+          <div className="ocean-card-1 flex items-center justify-between rounded-xl px-3 py-2">
+            <span className="text-xs font-semibold text-[#F4F9FC]">Izinkan Daftar via Kode Tim</span>
             <input
               type="checkbox"
               checked={inviteEnabled}
               onChange={(e) => setInviteEnabled(e.target.checked)}
-              className="h-4 w-4 accent-indigo-600"
+              className="h-4 w-4 accent-[#ECF2F5]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3.5 sm:grid-cols-5">
-          <label className="flex items-center gap-2 text-xs font-bold text-slate-800">
+        <div className="ocean-card-1 grid grid-cols-2 gap-3 rounded-2xl p-3.5 sm:grid-cols-5">
+          <label className="flex items-center gap-2 text-xs font-bold text-[#F4F9FC]">
             <input
               type="checkbox"
               checked={defaultRotgEnabled}
               onChange={(e) => setDefaultRotgEnabled(e.target.checked)}
-              className="h-4 w-4 accent-indigo-600"
+              className="h-4 w-4 accent-[#ECF2F5]"
             />
             Default ROTG ON
           </label>
           <div>
-            <label className="mb-1 block text-[11px] text-slate-600">Toleransi (mnt)</label>
+            <label className="mb-1 block text-[11px] text-[#A5BCC8]">Toleransi (mnt)</label>
             <input
               type="number"
               min={0}
               value={defaultGrace}
               onChange={(e) => setDefaultGrace(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              className="ocean-input w-full rounded-lg px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-slate-600">Interval (mnt)</label>
+            <label className="mb-1 block text-[11px] text-[#A5BCC8]">Interval (mnt)</label>
             <input
               type="number"
               min={1}
               value={defaultInterval}
               onChange={(e) => setDefaultInterval(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              className="ocean-input w-full rounded-lg px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-slate-600">Denda/Interval (Rp)</label>
+            <label className="mb-1 block text-[11px] text-[#A5BCC8]">Denda/Interval (Rp)</label>
             <input
               type="number"
               min={0}
               step={1000}
               value={defaultPenalty}
               onChange={(e) => setDefaultPenalty(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              className="ocean-input w-full rounded-lg px-2.5 py-1.5 text-xs"
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-slate-600">Maksimal (Rp)</label>
+            <label className="mb-1 block text-[11px] text-[#A5BCC8]">Maksimal (Rp)</label>
             <input
               type="number"
               min={0}
               step={1000}
               value={defaultMax}
               onChange={(e) => setDefaultMax(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              className="ocean-input w-full rounded-lg px-2.5 py-1.5 text-xs"
             />
           </div>
         </div>
@@ -466,19 +466,19 @@ export default function AdminPsdmConsolePage() {
           <button
             type="submit"
             disabled={busy}
-            className="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="ocean-btn-primary rounded-xl px-5 py-2.5 text-xs font-bold transition disabled:opacity-50"
           >
             Simpan Pengaturan
           </button>
         </div>
       </form>
 
-      {/* Add New Member Form */}
+      {/* Add New Member Form (Tier 1) */}
       <form
         onSubmit={handleAddMember}
-        className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="ocean-card-1 space-y-3 rounded-3xl p-5"
       >
-        <h2 className="text-sm font-extrabold text-slate-900">Tambah Akun Anggota Langsung</h2>
+        <h2 className="text-sm font-extrabold text-[#F4F9FC]">Tambah Akun Anggota Langsung</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <input
             type="text"
@@ -486,7 +486,7 @@ export default function AdminPsdmConsolePage() {
             value={newFullName}
             onChange={(e) => setNewFullName(e.target.value)}
             placeholder="Nama Lengkap"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+            className="ocean-input rounded-xl px-3 py-2 text-xs"
           />
           <input
             type="text"
@@ -494,7 +494,7 @@ export default function AdminPsdmConsolePage() {
             value={newUsername}
             onChange={(e) => setNewUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))}
             placeholder="username"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+            className="ocean-input rounded-xl px-3 py-2 text-xs"
           />
           <input
             type="email"
@@ -502,14 +502,14 @@ export default function AdminPsdmConsolePage() {
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
             placeholder="email@kkn.id"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+            className="ocean-input rounded-xl px-3 py-2 text-xs"
           />
           <select
             required
             value={newDivision}
             onChange={(e) => setNewDivision(e.target.value)}
             aria-label="Pilih Divisi"
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="ocean-input rounded-xl px-3 py-2 text-xs"
           >
             {KKN_DIVISIONS.map((div) => (
               <option key={div} value={div}>
@@ -520,7 +520,7 @@ export default function AdminPsdmConsolePage() {
           <select
             value={newRole}
             onChange={(e) => setNewRole(e.target.value as UserRole)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="ocean-input rounded-xl px-3 py-2 text-xs"
           >
             <option value="MEMBER">Anggota (MEMBER)</option>
             <option value="BENDAHARA">Bendahara (BENDAHARA)</option>
@@ -533,30 +533,30 @@ export default function AdminPsdmConsolePage() {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Password awal (min 8 karakter)"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+            className="ocean-input rounded-xl px-3 py-2 text-xs"
           />
         </div>
         <div className="flex justify-end">
           <button
             type="submit"
             disabled={busy}
-            className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-500 disabled:opacity-50"
+            className="ocean-btn-primary rounded-xl px-4 py-2 text-xs font-bold transition disabled:opacity-50"
           >
             + Tambahkan Anggota
           </button>
         </div>
       </form>
 
-      {/* Member Roster Table */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-5 py-4">
-          <h2 className="text-sm font-extrabold text-slate-900">
+      {/* Member Roster Table (Tier 2) */}
+      <section className="ocean-card-2 overflow-hidden rounded-3xl">
+        <div className="border-b border-[#2E5263] px-5 py-4">
+          <h2 className="text-sm font-extrabold text-[#F4F9FC]">
             Daftar Akun Anggota Tim ({members.length})
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+            <thead className="bg-[#091720] text-[11px] uppercase text-[#7C97A6]">
               <tr>
                 <th className="px-4 py-3">Nama &amp; Email</th>
                 <th className="px-4 py-3">Divisi</th>
@@ -565,22 +565,22 @@ export default function AdminPsdmConsolePage() {
                 <th className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#234150] bg-[#08151D]">
               {members.map((m) => (
-                <tr key={m.id} className="hover:bg-slate-50/70">
+                <tr key={m.id} className="hover:bg-[#152E3B]/60">
                   <td className="px-4 py-3">
-                    <p className="font-bold text-slate-900">{m.full_name}</p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="font-bold text-[#F4F9FC]">{m.full_name}</p>
+                    <p className="text-[11px] text-[#7C97A6]">
                       @{m.username} • {m.email}
                     </p>
                   </td>
-                  <td className="px-4 py-3 text-slate-700">{m.division}</td>
+                  <td className="px-4 py-3 text-[#A5BCC8]">{m.division}</td>
                   <td className="px-4 py-3">
                     <select
                       value={m.role}
                       disabled={busy}
                       onChange={(e) => handleUpdateMember(m.id, { role: e.target.value as UserRole })}
-                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold"
+                      className="ocean-input rounded-lg px-2.5 py-1.5 text-xs font-semibold"
                     >
                       <option value="MEMBER">Anggota (MEMBER)</option>
                       <option value="BENDAHARA">Bendahara (BENDAHARA)</option>
@@ -592,10 +592,10 @@ export default function AdminPsdmConsolePage() {
                       type="button"
                       disabled={busy}
                       onClick={() => handleUpdateMember(m.id, { isActive: !m.is_active })}
-                      className={`rounded-full px-3 py-1 text-[10px] font-bold ${
+                      className={`rounded-full border px-3 py-1 text-[10px] font-bold transition ${
                         m.is_active
-                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                          : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                          ? 'border-[#226650] bg-[#133A2E] text-[#6EE7B7] hover:bg-[#194A3B]'
+                          : 'border-[#2E5263] bg-[#152E3B] text-[#A5BCC8] hover:bg-[#1D3B4A]'
                       }`}
                     >
                       {m.is_active ? 'Aktif' : 'Nonaktif'}
@@ -607,7 +607,7 @@ export default function AdminPsdmConsolePage() {
                         type="button"
                         disabled={busy}
                         onClick={() => openEditModal(m)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+                        className="ocean-btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition disabled:opacity-50"
                       >
                         <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
                         <span>Edit</span>
@@ -616,7 +616,7 @@ export default function AdminPsdmConsolePage() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleDeleteMember(m)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                        className="ocean-btn-danger inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
                         <span>Hapus</span>
@@ -630,28 +630,28 @@ export default function AdminPsdmConsolePage() {
         </div>
       </section>
 
-      {/* Edit Member Modal */}
+      {/* Edit Member Modal (Tier 0) */}
       {editingMember && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`Edit Akun ${editingMember.full_name}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#040A10]/75 p-4"
         >
           <form
             onSubmit={handleSaveEditedMember}
-            className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+            className="ocean-card-0 w-full max-w-lg space-y-4 rounded-3xl border-[#ECF2F5]/40 p-5 sm:p-6"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-[#234150] pb-3">
               <div>
-                <h3 className="text-base font-extrabold text-slate-900">Edit Akun Anggota</h3>
-                <p className="text-xs text-slate-500">@{editingMember.username}</p>
+                <h3 className="text-base font-extrabold text-[#F4F9FC]">Edit Akun Anggota</h3>
+                <p className="text-xs text-[#A5BCC8]">@{editingMember.username}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingMember(null)}
                 aria-label="Tutup modal edit"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-full p-1.5 text-[#A5BCC8] transition hover:bg-[#152E3B] hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -659,17 +659,17 @@ export default function AdminPsdmConsolePage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Nama Lengkap</label>
+                <label className="mb-1 block text-xs font-semibold text-[#A5BCC8]">Nama Lengkap</label>
                 <input
                   type="text"
                   required
                   value={editFullName}
                   onChange={(e) => setEditFullName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="ocean-input w-full rounded-xl px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Username</label>
+                <label className="mb-1 block text-xs font-semibold text-[#A5BCC8]">Username</label>
                 <input
                   type="text"
                   required
@@ -677,16 +677,16 @@ export default function AdminPsdmConsolePage() {
                   onChange={(e) =>
                     setEditUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))
                   }
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="ocean-input w-full rounded-xl px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Divisi</label>
+                <label className="mb-1 block text-xs font-semibold text-[#A5BCC8]">Divisi</label>
                 <select
                   required
                   value={editDivision}
                   onChange={(e) => setEditDivision(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                  className="ocean-input w-full rounded-xl px-3 py-2 text-xs"
                 >
                   {(!KKN_DIVISIONS.includes(editDivision as (typeof KKN_DIVISIONS)[number])
                     ? [editDivision, ...KKN_DIVISIONS]
@@ -699,7 +699,7 @@ export default function AdminPsdmConsolePage() {
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
                   Email Aktif (tujuan OTP 2FA)
                 </label>
                 <input
@@ -707,32 +707,32 @@ export default function AdminPsdmConsolePage() {
                   required
                   value={editEmail}
                   onChange={(e) => setEditEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="ocean-input w-full rounded-xl px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Peran (RBAC)</label>
+                <label className="mb-1 block text-xs font-semibold text-[#A5BCC8]">Peran (RBAC)</label>
                 <select
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value as UserRole)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                  className="ocean-input w-full rounded-xl px-3 py-2 text-xs"
                 >
                   <option value="MEMBER">Anggota (MEMBER)</option>
                   <option value="BENDAHARA">Bendahara (BENDAHARA)</option>
                   <option value="ADMIN_PSDM">Admin PSDM (ADMIN_PSDM)</option>
                 </select>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                <span className="text-xs font-semibold text-slate-700">Status Akun Aktif</span>
+              <div className="ocean-card-1 flex items-center justify-between rounded-xl px-3 py-2">
+                <span className="text-xs font-semibold text-[#F4F9FC]">Status Akun Aktif</span>
                 <input
                   type="checkbox"
                   checked={editIsActive}
                   onChange={(e) => setEditIsActive(e.target.checked)}
-                  className="h-4 w-4 accent-teal-600"
+                  className="h-4 w-4 accent-[#ECF2F5]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
                   Reset Password Baru (Opsional — kosongkan jika tidak ganti)
                 </label>
                 <input
@@ -741,23 +741,23 @@ export default function AdminPsdmConsolePage() {
                   value={editNewPassword}
                   onChange={(e) => setEditNewPassword(e.target.value)}
                   placeholder="Minimal 8 karakter"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="ocean-input w-full rounded-xl px-3 py-2 text-xs"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex justify-end gap-2 border-t border-[#234150] pt-3">
               <button
                 type="button"
                 onClick={() => setEditingMember(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="ocean-btn-secondary rounded-xl px-4 py-2 text-xs font-semibold transition"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="ocean-btn-primary rounded-xl px-4 py-2 text-xs font-bold transition disabled:opacity-50"
               >
                 {busy ? 'Menyimpan...' : 'Simpan Perubahan'}
               </button>

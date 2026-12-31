@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'Sewangi QR',
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
   },
 };
 
@@ -33,13 +33,13 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  themeColor: '#0f172a',
+  themeColor: '#0A161E',
 };
 
 /**
  * RootLayout membungkus seluruh halaman aplikasi QR-Wanci.
  * @param props - Children ReactNode.
- * @returns Elemen HTML root dengan font Inter & JetBrains Mono.
+ * @returns Elemen HTML root dengan font Apple SF Pro fallback Inter & JetBrains Mono.
  */
 export default function RootLayout({
   children,
@@ -48,7 +48,7 @@ export default function RootLayout({
     <html lang="id" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-teal-200 selection:text-slate-900"
+        className="ocean-backdrop min-h-screen text-[#F4F9FC] antialiased selection:bg-[#ECF2F5]/25 selection:text-white"
       >
         {children}
       </body>

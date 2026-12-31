@@ -203,8 +203,8 @@ export default function SessionsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Jadwal &amp; Sesi Rapat</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#F4F9FC] sm:text-2xl">Jadwal &amp; Sesi Rapat</h1>
+          <p className="text-xs text-[#A5BCC8]">
             {canCreateSession
               ? 'Buat room presensi rapat, bagikan link ke WhatsApp, lalu kendalikan Early Check-in & Tutup Manual.'
               : 'Lihat daftar jadwal rapat tim KKN, buka layar QR proyektor, dan cek detail kehadiran.'}
@@ -214,7 +214,7 @@ export default function SessionsPage() {
           <button
             type="button"
             onClick={() => setShowCreateForm((v) => !v)}
-            className="rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-teal-500"
+            className="ocean-btn-primary rounded-2xl px-4 py-2.5 text-xs font-bold shadow-sm transition"
           >
             {showCreateForm ? 'Tutup Form' : '+ Buat Rapat Baru'}
           </button>
@@ -225,18 +225,18 @@ export default function SessionsPage() {
       {canCreateSession && showCreateForm && (
         <form
           onSubmit={handleCreateSession}
-          className="space-y-4 rounded-2xl border border-teal-200 bg-white p-5 shadow-md"
+          className="ocean-card-0 space-y-4 rounded-3xl border-[#226650] p-5"
         >
-          <h2 className="text-base font-extrabold text-slate-900">Buat Jadwal Presensi Baru</h2>
+          <h2 className="text-base font-extrabold text-[#F4F9FC]">Buat Jadwal Presensi Baru</h2>
           {errorMsg && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
+            <div className="rounded-xl border border-[#7A2E3F] bg-[#3D1822] px-3.5 py-2 text-xs font-medium text-[#FDA4AF]">
               {errorMsg}
             </div>
           )}
 
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="sess-title" className="mb-1 block text-xs font-semibold text-slate-700">
+              <label htmlFor="sess-title" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
                 Nama Rapat / Kegiatan
               </label>
               <input
@@ -247,12 +247,12 @@ export default function SessionsPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Rapat Pleno Mingguan KKN #4"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+                className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="sess-div" className="mb-1 block text-xs font-semibold text-slate-700">
+              <label htmlFor="sess-div" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
                 Cakupan Divisi
               </label>
               <input
@@ -261,12 +261,12 @@ export default function SessionsPage() {
                 value={divisionScope}
                 onChange={(e) => setDivisionScope(e.target.value)}
                 placeholder="Semua Divisi / Divisi PDD"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+                className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="sess-sched" className="mb-1 block text-xs font-semibold text-slate-700">
+              <label htmlFor="sess-sched" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
                 Jadwal Rapat (WIB)
               </label>
               <input
@@ -275,12 +275,12 @@ export default function SessionsPage() {
                 required
                 value={scheduledLocal}
                 onChange={(e) => setScheduledLocal(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+                className="ocean-input w-full rounded-xl px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="sess-code" className="mb-1 block text-xs font-semibold text-slate-700">
+              <label htmlFor="sess-code" className="mb-1 block text-xs font-semibold text-[#A5BCC8]">
                 Kode Room 4 Digit (Opsional, kosongkan = otomatis)
               </label>
               <input
@@ -292,32 +292,32 @@ export default function SessionsPage() {
                   setCustomRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
                 }
                 placeholder="Auto 4 digit"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm focus:border-teal-500 focus:outline-none"
+                className="ocean-input w-full rounded-xl px-3.5 py-2.5 font-mono text-sm"
               />
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+            <div className="ocean-card-1 flex items-center justify-between rounded-xl px-3.5 py-2.5">
               <div>
-                <p className="text-xs font-bold text-slate-800">Aktifkan Denda ROTG?</p>
-                <p className="text-[11px] text-slate-500">Default PSDM: 15 mnt gratis, +5k/5 mnt, maks 20k</p>
+                <p className="text-xs font-bold text-[#F4F9FC]">Aktifkan Denda ROTG?</p>
+                <p className="text-[11px] text-[#A5BCC8]">Default PSDM: 15 mnt gratis, +5k/5 mnt, maks 20k</p>
               </div>
               <input
                 type="checkbox"
                 checked={rotgEnabled}
                 onChange={(e) => setRotgEnabled(e.target.checked)}
-                className="h-5 w-5 accent-teal-600"
+                className="h-5 w-5 accent-[#ECF2F5]"
               />
             </div>
           </div>
 
           {rotgEnabled && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <div className="ocean-card-1 rounded-2xl p-3.5">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#F4F9FC]">
                 <input
                   type="checkbox"
                   checked={useCustomRotg}
                   onChange={(e) => setUseCustomRotg(e.target.checked)}
-                  className="h-4 w-4 accent-teal-600"
+                  className="h-4 w-4 accent-[#ECF2F5]"
                 />
                 Kustomisasi aturan ROTG khusus rapat ini (kosongkan = pakai default PSDM)
               </label>
@@ -325,7 +325,7 @@ export default function SessionsPage() {
               {useCustomRotg && (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#A5BCC8]">
                       Toleransi (mnt)
                     </label>
                     <input
@@ -334,11 +334,11 @@ export default function SessionsPage() {
                       max={120}
                       value={graceMinutes}
                       onChange={(e) => setGraceMinutes(Number(e.target.value))}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      className="ocean-input w-full rounded-lg px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#A5BCC8]">
                       Interval (mnt)
                     </label>
                     <input
@@ -347,11 +347,11 @@ export default function SessionsPage() {
                       max={60}
                       value={intervalMinutes}
                       onChange={(e) => setIntervalMinutes(Number(e.target.value))}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      className="ocean-input w-full rounded-lg px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#A5BCC8]">
                       Denda/Interval (Rp)
                     </label>
                     <input
@@ -360,11 +360,11 @@ export default function SessionsPage() {
                       step={1000}
                       value={penaltyPerInterval}
                       onChange={(e) => setPenaltyPerInterval(Number(e.target.value))}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      className="ocean-input w-full rounded-lg px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#A5BCC8]">
                       Maksimal (Rp)
                     </label>
                     <input
@@ -373,7 +373,7 @@ export default function SessionsPage() {
                       step={1000}
                       value={maxPenalty}
                       onChange={(e) => setMaxPenalty(Number(e.target.value))}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      className="ocean-input w-full rounded-lg px-2.5 py-1.5 text-xs"
                     />
                   </div>
                 </div>
@@ -385,14 +385,14 @@ export default function SessionsPage() {
             <button
               type="button"
               onClick={() => setShowCreateForm(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600"
+              className="ocean-btn-secondary rounded-xl px-4 py-2.5 text-xs font-semibold transition"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="ocean-btn-primary rounded-xl px-5 py-2.5 text-xs font-bold transition disabled:opacity-60"
             >
               {submitting ? 'Menyimpan...' : 'Simpan & Generate Link Room'}
             </button>
@@ -413,10 +413,8 @@ export default function SessionsPage() {
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-              filter === tab.key
-                ? 'bg-slate-900 text-white'
-                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${
+              filter === tab.key ? 'ocean-btn-primary' : 'ocean-btn-secondary'
             }`}
           >
             {tab.label}
@@ -424,13 +422,13 @@ export default function SessionsPage() {
         ))}
       </div>
 
-      {/* Sessions List */}
+      {/* Sessions List (Tier 2) */}
       {loading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-400">
+        <div className="ocean-card-1 rounded-3xl p-10 text-center text-xs text-[#A5BCC8]">
           Memuat daftar sesi rapat...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-xs text-slate-500">
+        <div className="ocean-card-1 rounded-3xl border-dashed p-10 text-center text-xs text-[#A5BCC8]">
           Tidak ada rapat pada kategori ini.
         </div>
       ) : (
@@ -440,24 +438,24 @@ export default function SessionsPage() {
             return (
               <article
                 key={s.id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+                className="ocean-card-2 rounded-3xl p-4 sm:p-5"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-extrabold text-slate-900">{s.title}</h3>
+                      <h3 className="text-base font-extrabold text-[#F4F9FC]">{s.title}</h3>
                       <span
                         className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${badge.className}`}
                       >
                         {badge.label}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#A5BCC8]">
                       Divisi {s.division_scope} • Jadwal: {formatJakartaDateTime(s.scheduled_start_at)}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#A5BCC8]">
                       Kode Room:{' '}
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-slate-900">
+                      <span className="rounded-md border border-[#234150] bg-[#08151D] px-1.5 py-0.5 font-mono font-bold text-[#ECF2F5]">
                         {s.room_code}
                       </span>{' '}
                       •{' '}
@@ -473,20 +471,20 @@ export default function SessionsPage() {
                     <button
                       type="button"
                       onClick={() => handleCopyWaInvite(s)}
-                      className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                      className="rounded-xl border border-[#226650] bg-[#133A2E] px-3 py-2 text-xs font-bold text-[#6EE7B7] transition hover:bg-[#194A3B]"
                     >
                       {copiedId === s.id ? '✓ Tersalin ke WA!' : '📋 Copy Undangan WA'}
                     </button>
                     <Link
                       href={`/room/${s.room_slug}`}
                       target="_blank"
-                      className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="ocean-btn-secondary rounded-xl px-3 py-2 text-xs font-semibold transition"
                     >
                       Layar QR ↗
                     </Link>
                     <Link
                       href={`/dashboard/sessions/${s.id}`}
-                      className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                      className="ocean-btn-primary rounded-xl px-3.5 py-2 text-xs font-bold transition"
                     >
                       Kokpit Rapat
                     </Link>
@@ -495,7 +493,7 @@ export default function SessionsPage() {
                         type="button"
                         disabled={deletingId === s.id}
                         onClick={() => handleDeleteSession(s)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                        className="ocean-btn-danger inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold transition disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
                         <span>{deletingId === s.id ? '...' : 'Hapus'}</span>

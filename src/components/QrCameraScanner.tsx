@@ -137,15 +137,15 @@ export function QrCameraScanner({ onScanSuccess, paused = false }: QrCameraScann
 
   if (cameraState === 'error') {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
-        <p className="text-sm font-bold text-rose-800">Kamera Tidak Dapat Dibuka</p>
-        <p className="mt-2 text-xs leading-relaxed text-rose-700">{cameraError}</p>
+      <div className="rounded-2xl border border-[#7A2E3F] bg-[#3D1822] p-6 text-center">
+        <p className="text-sm font-bold text-[#FDA4AF]">Kamera Tidak Dapat Dibuka</p>
+        <p className="mt-2 text-xs leading-relaxed text-[#FECDD3]">{cameraError}</p>
       </div>
     );
   }
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-slate-950 shadow-2xl">
+    <div className="relative overflow-hidden rounded-3xl border border-[#294959] bg-[#050D12] shadow-2xl">
       <video
         ref={videoRef}
         playsInline
@@ -156,8 +156,8 @@ export function QrCameraScanner({ onScanSuccess, paused = false }: QrCameraScann
 
       {/* Viewfinder Reticle Overlay */}
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6">
-        <div className="h-56 w-56 rounded-3xl border-4 border-teal-400/90 shadow-[0_0_0_9999px_rgba(2,6,23,0.55)]" />
-        <p className="mt-5 rounded-full bg-slate-900/90 px-4 py-1.5 text-xs font-semibold text-white">
+        <div className="h-56 w-56 rounded-3xl border-4 border-[#6EE7B7]/90 shadow-[0_0_0_9999px_rgba(5,13,18,0.62)]" />
+        <p className="mt-5 rounded-full border border-[#294959] bg-[#091720]/90 px-4 py-1.5 text-xs font-semibold text-[#F4F9FC]">
           {cameraState === 'starting' ? 'Menyalakan kamera belakang...' : hintMsg}
         </p>
       </div>

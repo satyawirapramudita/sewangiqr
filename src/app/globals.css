@@ -1,30 +1,135 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #0a161e;
+  --foreground: #f4f9fc;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", var(--font-jetbrains-mono), SFMono-Regular, monospace;
 }
 
 html,
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: #0a161e;
+  color: #f4f9fc;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Safe area bottom padding for mobile bottom navigation */
+/* Luméa Dark Ocean Gradient Backdrop (Zero raster image overhead) */
+.ocean-backdrop {
+  background-color: #0a161e;
+  background-image: linear-gradient(145deg, #0a161e 0%, #1c333f 52%, #385865 100%);
+  background-attachment: fixed;
+}
+
+/* Frosted Liquid Glass Chrome — STRICTLY for Navigation Bars & Floating Docks (60fps mobile-safe) */
+.liquid-glass-bar {
+  background: linear-gradient(
+    135deg,
+    rgba(230, 245, 252, 0.22) 0%,
+    rgba(184, 217, 232, 0.13) 50%,
+    rgba(224, 245, 252, 0.20) 100%
+  );
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(235, 248, 255, 0.34);
+  box-shadow:
+    inset 1px 1.5px 6px rgba(242, 252, 255, 0.35),
+    inset -1px -1.5px 6px rgba(194, 237, 252, 0.22),
+    0 14px 30px -4px rgba(5, 13, 20, 0.52);
+}
+
+.liquid-glass-pill-active {
+  background: linear-gradient(
+    135deg,
+    rgba(240, 250, 255, 0.34) 0%,
+    rgba(199, 230, 242, 0.20) 50%,
+    rgba(235, 250, 255, 0.30) 100%
+  );
+  border: 1px solid rgba(238, 250, 255, 0.55);
+  box-shadow: inset 0 1px 4px rgba(242, 252, 255, 0.38);
+}
+
+/* Solid Multi-Tier Tonal Content Surfaces (Zero backdrop-blur for 60fps scrolling) */
+.ocean-card-0 {
+  background-color: #091720;
+  border: 1px solid #294959;
+  box-shadow: 0 16px 36px -8px rgba(4, 10, 16, 0.55);
+}
+
+.ocean-card-1 {
+  background-color: #152e3b;
+  border: 1px solid #2e5263;
+  box-shadow: 0 10px 24px -6px rgba(4, 10, 16, 0.38);
+}
+
+.ocean-card-2 {
+  background-color: #1d3b4a;
+  border: 1px solid #355c6e;
+  box-shadow: 0 10px 24px -6px rgba(4, 10, 16, 0.32);
+}
+
+.ocean-input {
+  background-color: #08151d;
+  border: 1px solid #234150;
+  color: #f4f9fc;
+}
+
+.ocean-input::placeholder {
+  color: #7c97a6;
+}
+
+.ocean-input:focus {
+  border-color: #ecf2f5;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(236, 242, 245, 0.2);
+}
+
+/* Apple Dark Mode Pearl White Primary CTA */
+.ocean-btn-primary {
+  background-color: #ecf2f5;
+  color: #091720;
+}
+
+.ocean-btn-primary:hover {
+  background-color: #ffffff;
+}
+
+/* Deep Slate Secondary CTA */
+.ocean-btn-secondary {
+  background-color: #152e3b;
+  color: #f4f9fc;
+  border: 1px solid #355c6e;
+}
+
+.ocean-btn-secondary:hover {
+  background-color: #1d3b4a;
+  border-color: #4d768a;
+}
+
+/* Danger Action CTA */
+.ocean-btn-danger {
+  background-color: #3d1822;
+  color: #fda4af;
+  border: 1px solid #7a2e3f;
+}
+
+.ocean-btn-danger:hover {
+  background-color: #52202e;
+}
+
+/* Safe area bottom padding for floating mobile bottom dock */
 .pb-safe-nav {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .safe-bottom-bar {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
 }

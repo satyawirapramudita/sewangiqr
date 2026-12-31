@@ -87,28 +87,29 @@ function CheckinFlowContent() {
   }, [hasDirectQrParams, paramSessionId, paramSig, paramSlot, submitCheckin]);
 
   return (
-    <div className="mx-auto max-w-md px-4 py-6">
-      <div className="mb-5 flex items-center justify-between">
+    <div className="mx-auto max-w-md px-4 py-5">
+      {/* Standalone Floating Liquid Glass Top Bar */}
+      <div className="liquid-glass-bar mb-5 flex items-center justify-between rounded-full px-4 py-2.5">
         <Link
           href="/dashboard"
-          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="rounded-full border border-[#294959] bg-[#091720]/85 px-3.5 py-1.5 text-xs font-semibold text-[#F4F9FC] transition hover:bg-[#091720]"
         >
           ← Beranda
         </Link>
-        <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
+        <span className="text-xs font-bold uppercase tracking-wider text-[#ECF2F5]">
           Scan QR Presensi
         </span>
       </div>
 
       {/* Receipt View */}
       {receipt ? (
-        <section className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-xl">
+        <section className="ocean-card-1 rounded-3xl border-[#226650] p-6">
           <div className="text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-2xl">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#226650] bg-[#133A2E] text-2xl">
               ✅
             </div>
-            <h1 className="text-xl font-extrabold text-slate-900">Presensi Berhasil!</h1>
-            <p className="mt-1 text-sm font-medium text-slate-600">{receipt.sessionTitle}</p>
+            <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#F4F9FC]">Presensi Berhasil!</h1>
+            <p className="mt-1 text-sm font-medium text-[#A5BCC8]">{receipt.sessionTitle}</p>
             <div className="mt-3">
               <span
                 className={`inline-block rounded-full border px-3 py-1 text-xs font-bold ${
@@ -120,44 +121,44 @@ function CheckinFlowContent() {
             </div>
           </div>
 
-          <dl className="mt-6 space-y-2.5 rounded-2xl bg-slate-50 p-4 text-xs">
+          <dl className="mt-6 space-y-2.5 rounded-2xl border border-[#234150] bg-[#08151D] p-4 text-xs">
             <div className="flex justify-between">
-              <dt className="text-slate-500">Jam Rapat Dimulai</dt>
-              <dd className="font-semibold text-slate-900">
+              <dt className="text-[#A5BCC8]">Jam Rapat Dimulai</dt>
+              <dd className="font-semibold text-[#F4F9FC]">
                 {receipt.actualStartAt ? formatJakartaTimeOnly(receipt.actualStartAt) : 'Early Check-in'}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate-500">Waktu Scan Anda</dt>
-              <dd className="font-semibold text-slate-900">{formatJakartaTimeOnly(receipt.checkedInAt)}</dd>
+              <dt className="text-[#A5BCC8]">Waktu Scan Anda</dt>
+              <dd className="font-semibold text-[#F4F9FC]">{formatJakartaTimeOnly(receipt.checkedInAt)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate-500">Keterlambatan</dt>
-              <dd className="font-semibold text-slate-900">
+              <dt className="text-[#A5BCC8]">Keterlambatan</dt>
+              <dd className="font-semibold text-[#F4F9FC]">
                 {receipt.lateMinutes > 0 ? `${receipt.lateMinutes} menit` : '0 menit (Aman)'}
               </dd>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2.5">
-              <dt className="font-bold text-slate-700">Denda ROTG Sesi Ini</dt>
+            <div className="flex justify-between border-t border-[#234150] pt-2.5">
+              <dt className="font-bold text-[#A5BCC8]">Denda ROTG Sesi Ini</dt>
               <dd
                 className={`text-sm font-extrabold ${
-                  receipt.rotgAmount > 0 ? 'text-rose-600' : 'text-emerald-600'
+                  receipt.rotgAmount > 0 ? 'text-[#FDA4AF]' : 'text-[#6EE7B7]'
                 }`}
               >
                 {formatRupiah(receipt.rotgAmount)}
               </dd>
             </div>
             {receipt.rotgAmount > 0 && (
-              <div className="flex justify-between text-[11px] text-slate-500">
+              <div className="flex justify-between text-[11px] text-[#7C97A6]">
                 <dt>Tagihan Iuran</dt>
-                <dd className="font-semibold text-slate-700">
+                <dd className="font-semibold text-[#F4F9FC]">
                   {formatMonthLabelId(receipt.duesBillingMonth)}
                 </dd>
               </div>
             )}
-            <div className="flex justify-between text-[11px] text-slate-500">
+            <div className="flex justify-between text-[11px] text-[#7C97A6]">
               <dt>Google Sheets</dt>
-              <dd className={receipt.sheetsSynced ? 'font-semibold text-emerald-700' : 'font-semibold text-amber-700'}>
+              <dd className={receipt.sheetsSynced ? 'font-semibold text-[#6EE7B7]' : 'font-semibold text-[#FCD34D]'}>
                 {receipt.sheetsSynced ? 'Tersinkron Otomatis' : 'Masuk Antrean Outbox'}
               </dd>
             </div>
@@ -166,13 +167,13 @@ function CheckinFlowContent() {
           <div className="mt-6 grid grid-cols-2 gap-3">
             <Link
               href="/dashboard/dues"
-              className="rounded-xl border border-slate-200 py-3 text-center text-xs font-bold text-slate-700 hover:bg-slate-50"
+              className="ocean-btn-secondary rounded-2xl py-3 text-center text-xs font-bold transition"
             >
               Cek Denda Bulan Ini
             </Link>
             <Link
               href="/dashboard"
-              className="rounded-xl bg-slate-900 py-3 text-center text-xs font-bold text-white hover:bg-slate-800"
+              className="ocean-btn-primary rounded-2xl py-3 text-center text-xs font-bold transition"
             >
               Kembali ke Beranda
             </Link>
@@ -183,7 +184,7 @@ function CheckinFlowContent() {
           {errorMsg && (
             <div
               role="alert"
-              className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-800"
+              className="rounded-2xl border border-[#7A2E3F] bg-[#3D1822] p-4 text-xs font-medium text-[#FDA4AF]"
             >
               <p className="font-bold">Presensi Belum Tercatat</p>
               <p className="mt-1">{errorMsg}</p>
@@ -193,7 +194,7 @@ function CheckinFlowContent() {
                   setErrorMsg(null);
                   router.replace('/checkin');
                 }}
-                className="mt-3 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white"
+                className="ocean-btn-primary mt-3 rounded-xl px-3 py-1.5 text-xs font-bold"
               >
                 Scan Ulang QR Terbaru
               </button>
@@ -201,18 +202,18 @@ function CheckinFlowContent() {
           )}
 
           {submitting ? (
-            <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-              <div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
-              <p className="text-sm font-bold text-slate-900">Memverifikasi Token QR...</p>
-              <p className="mt-1 text-xs text-slate-500">
+            <div className="ocean-card-0 rounded-3xl p-10 text-center">
+              <div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-2 border-[#ECF2F5] border-t-transparent" />
+              <p className="text-sm font-bold text-[#F4F9FC]">Memverifikasi Token QR...</p>
+              <p className="mt-1 text-xs text-[#A5BCC8]">
                 Menghitung ROTG &amp; mencatat kehadiran Anda ke database.
               </p>
             </div>
           ) : (
             <>
               <QrCameraScanner onScanSuccess={submitCheckin} paused={submitting} />
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
-                <p className="font-bold text-slate-900">Tips Scan Cepat</p>
+              <div className="ocean-card-2 rounded-2xl p-4 text-xs text-[#A5BCC8]">
+                <p className="font-bold text-[#F4F9FC]">Tips Scan Cepat</p>
                 <p className="mt-1 leading-relaxed">
                   Pastikan QR di layar Room Proyektor terlihat jelas. Karena QR berganti otomatis
                   setiap ~20 detik, arahkan kamera HP langsung tanpa menggunakan screenshot.
@@ -232,10 +233,10 @@ function CheckinFlowContent() {
  */
 export default function CheckinPage() {
   return (
-    <main className="min-h-screen bg-slate-100">
+    <main className="min-h-screen text-[#F4F9FC]">
       <Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+          <div className="flex min-h-screen items-center justify-center text-sm text-[#A5BCC8]">
             Menyiapkan pemindai QR...
           </div>
         }
