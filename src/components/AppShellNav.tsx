@@ -513,7 +513,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                       {item.showDot && (
                         <span
                           aria-label={`Notifikasi baru pada ${item.label}`}
-                          className="pointer-events-none absolute right-0.5 top-0.5 z-20 h-2.5 w-2.5 rounded-full bg-[#FF2D20] ring-2 ring-[#0A161E]"
+                          className="pointer-events-none absolute right-0.5 top-0.5 z-20 h-2.5 w-2.5 rounded-full bg-[#FF2D20]"
                         />
                       )}
                     </Link>
@@ -700,7 +700,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                     {tab.showDot && (
                       <span
                         aria-label={`Notifikasi baru pada ${tab.label}`}
-                        className="pointer-events-none absolute right-2 top-0.5 z-20 h-2.5 w-2.5 rounded-full bg-[#FF2D20] ring-2 ring-[#0A161E]"
+                        className="pointer-events-none absolute right-2 top-0.5 z-20 h-2.5 w-2.5 rounded-full bg-[#FF2D20]"
                       />
                     )}
                   </Link>
