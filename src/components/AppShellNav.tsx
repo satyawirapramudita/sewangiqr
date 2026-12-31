@@ -117,10 +117,18 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   }
 
   return (
-    <div className="ocean-backdrop flex h-dvh w-full flex-col overflow-hidden text-[#F4F9FC]">
-      {/* Row 1: Locked Top Header (shrink-0 — never moves or overflows) */}
-      <div className="shrink-0 px-3 pt-3 pb-1 sm:px-6">
-        <header className="liquid-glass-bar mx-auto flex w-full max-w-6xl items-center justify-between gap-2 overflow-hidden rounded-full px-3 py-2 backdrop-blur-2xl sm:px-5">
+    <div className="ocean-backdrop relative h-dvh w-full overflow-hidden text-[#F4F9FC]">
+      {/* Full-Height Scrollable Main Content — glides visibly behind frosted Header & Footer */}
+      <main
+        ref={mainRef}
+        className="h-full w-full overflow-y-auto overflow-x-hidden overscroll-y-contain pt-[5.25rem] pb-[6.25rem] md:pb-10"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
+      </main>
+
+      {/* Locked Floating Top Header (overlaid on top of scrolling content) */}
+      <div className="pointer-events-none absolute inset-x-0 top-3 z-30 px-3 sm:px-6">
+        <header className="liquid-glass-bar pointer-events-auto mx-auto flex w-full max-w-6xl items-center justify-between gap-2 overflow-hidden rounded-full px-3 py-2 backdrop-blur-2xl sm:px-5">
           <div className="flex shrink-0 items-center gap-3 sm:gap-4">
             <Link
               href="/dashboard"
@@ -222,20 +230,12 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
         </header>
       </div>
 
-      {/* Row 2: Dedicated Scrollable Main Content Container */}
-      <main
-        ref={mainRef}
-        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain"
-      >
-        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5">{children}</div>
-      </main>
-
-      {/* Row 3: Locked Mobile Bottom Dock (shrink-0 — guaranteed centered & never clips) */}
+      {/* Locked Floating Mobile Bottom Dock (overlaid on top of scrolling content) */}
       <LayoutGroup id="mobile-glass-dock">
-        <div className="shrink-0 px-3 pt-1.5 pb-3 md:hidden">
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-40 px-3 md:hidden">
           <nav
             aria-label="Navigasi Bawah Mobile"
-            className="liquid-glass-bar mx-auto w-full max-w-md rounded-full p-1.5 backdrop-blur-2xl"
+            className="liquid-glass-bar pointer-events-auto mx-auto w-full max-w-md rounded-full p-1.5 backdrop-blur-2xl"
           >
             <div
               className={`relative grid items-center ${
