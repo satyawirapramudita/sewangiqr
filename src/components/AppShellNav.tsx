@@ -660,7 +660,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
           </AnimatePresence>
         </div>
 
-        {/* Pop-up sederhana (non-interaktif, tanpa liquid glass) setiap kali user login */}
+        {/* Pop-up sederhana (non-interaktif, tanpa liquid glass) dengan tail mengarah ke tombol notifikasi */}
         <AnimatePresence>
           {showLoginNotifPrompt && !pushMenuOpen && (
             <motion.div
@@ -670,13 +670,26 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2 }}
-              className="pointer-events-none mx-auto mt-2.5 flex w-full max-w-6xl justify-center sm:justify-end"
+              className="pointer-events-none mx-auto mt-3 flex w-full max-w-6xl justify-end"
             >
-              <div className="flex max-w-sm items-center gap-2.5 rounded-2xl border border-[#2E5263] bg-[#0F2430] px-4 py-3 text-xs text-[#F4F9FC] shadow-xl">
-                <Bell className="h-4 w-4 shrink-0 text-[#93C5FD]" />
-                <p className="leading-snug">
-                  Tekan ikon lonceng di atas untuk mengaktifkan notifikasi rapat &amp; denda.
-                </p>
+              <div className="relative w-full max-w-sm rounded-2xl border border-[#3B6B82] bg-[#0F2430] px-5 py-4 text-[#F4F9FC] shadow-2xl sm:max-w-md">
+                {/* Tail mengarah tepat ke tombol lonceng di header */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-2 right-[82px] h-3.5 w-3.5 rotate-45 border-l border-t border-[#3B6B82] bg-[#0F2430] sm:right-[100px]"
+                />
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#163647] text-[#93C5FD]">
+                    <Bell className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#F4F9FC]">Aktifkan Notifikasi</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#C6DCE6]">
+                      Tekan ikon lonceng di atas untuk menerima notifikasi jadwal rapat &amp; status
+                      denda.
+                    </p>
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}
