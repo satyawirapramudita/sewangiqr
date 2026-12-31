@@ -630,6 +630,10 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                     />
                   </button>
                 </div>
+                <p className="mt-2.5 border-t border-white/10 pt-2.5 text-[11px] leading-relaxed text-[#A5BCC8]">
+                  Aktifkan floating notification pada pengaturan perangkat untuk mendapatkan informasi
+                  langsung.
+                </p>
               </motion.div>
             )}
           </AnimatePresence>
