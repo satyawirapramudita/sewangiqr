@@ -25,6 +25,7 @@ import {
   requireAuthenticatedMember,
   requirePsdmAdmin,
 } from '@/lib/server/auth-guard';
+import { notifySessionCreated, notifySessionStarted } from '@/lib/server/push-notifications';
 import { getClientIpHash } from '@/lib/server/rate-limit';
 import { syncManySessionsAutoStartIfDue } from '@/lib/server/session-auto-start';
 import { createSupabaseAdminClient, recordAuditLog } from '@/lib/server/supabase-server';
@@ -227,6 +228,16 @@ export async function POST(
       ipHash: getClientIpHash(request),
     });
     metric('sessions.created', 1, { outcome: 'success' });
+
+    if (isAlreadyDue) {
+      await notifySessionStarted({ id: created.id, title: created.title });
+    } else {
+      await notifySessionCreated({
+        id: created.id,
+        title: created.title,
+        scheduled_start_at: created.scheduled_start_at,
+      });
+    }
 
     return NextResponse.json({ success: true, data: created }, { status: 201 });
   } catch (err) {

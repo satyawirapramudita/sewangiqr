@@ -1,17 +1,27 @@
 'use client';
 
 /**
- * @fileoverview Shell Navigasi Mobile-First (`AppShellNav`) dengan Floating Liquid Glass Chrome.
- * Menggunakan Opsi 2: `motion/react` Spring Physics (`layoutId`) + optimistic active state
- * sehingga *glass pill* bertransformasi elastis (momentum + overshoot lembut) di Desktop & Mobile.
+ * @fileoverview Shell Navigasi Mobile-First (`AppShellNav`) dengan Floating Liquid Glass Chrome,
+ * Spring Physics (`layoutId`), indikator Red Dot in-app (`Rapat` & `Denda`), dan tombol aktivasi
+ * Web Push Notification (Desktop Browser & Mobile PWA).
  */
 
-import { Calendar, ClipboardCheck, DollarSign, Home, QrCode, Shield } from 'lucide-react';
+import {
+  Bell,
+  BellOff,
+  BellRing,
+  Calendar,
+  ClipboardCheck,
+  DollarSign,
+  Home,
+  QrCode,
+  Shield,
+} from 'lucide-react';
 import { LayoutGroup, motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ProfileRow } from '@/lib/domain/types';
 import { getRoleBadge } from '@/lib/ui/formatters';
 
@@ -19,6 +29,8 @@ interface AppShellNavProps {
   profile: ProfileRow;
   children: React.ReactNode;
 }
+
+type PushUiState = 'unsupported' | 'idle' | 'subscribed' | 'denied' | 'busy';
 
 const SPRING_DESKTOP = {
   type: 'spring' as const,
@@ -33,6 +45,23 @@ const SPRING_MOBILE = {
   damping: 26,
   mass: 0.8,
 };
+
+/**
+ * Mengonversi VAPID Public Key Base64URL menjadi `Uint8Array` untuk `PushManager.subscribe()`.
+ * @param base64String - String Base64URL VAPID public key.
+ * @returns Buffer `Uint8Array` siap pakai.
+ */
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const buffer = new ArrayBuffer(rawData.length);
+  const outputArray = new Uint8Array(buffer);
+  for (let i = 0; i < rawData.length; i += 1) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
 
 /**
  * Memeriksa kecocokan path terhadap target navigasi.
@@ -54,21 +83,211 @@ function matchesRoute(currentPath: string, href: string, matchExact: boolean): b
 /**
  * Komponen tata letak navigasi utama bagi pengguna terautentikasi (Anggota, Bendahara, Admin PSDM).
  * @param props - Profil pengguna aktif dan konten halaman.
- * @returns Tata letak dengan Floating Liquid Glass Header & Spring Morph Bottom Dock.
+ * @returns Tata letak dengan Floating Liquid Glass Header, Red Dot badges, & Spring Morph Bottom Dock.
  */
 export function AppShellNav({ profile, children }: AppShellNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const mainRef = useRef<HTMLElement | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
-  // Optimistic pending href: langsung memicu animasi spring di frame yang sama saat user klik/tap
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  // State indikator Red Dot & Web Push
+  const [hasSessionsDot, setHasSessionsDot] = useState(false);
+  const [hasDuesDot, setHasDuesDot] = useState(false);
+  const [vapidPublicKey, setVapidPublicKey] = useState<string | null>(null);
+  const [pushState, setPushState] = useState<PushUiState>('idle');
+  const [pushToast, setPushToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setPushToast(message);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setPushToast(null), 3500);
+  }, []);
+
+  /**
+   * Memuat status Red Dot (`Rapat` & `Denda`) dan VAPID public key dari server.
+   */
+  const fetchBadges = useCallback(async () => {
+    try {
+      const res = await fetch('/api/notifications/badges', { cache: 'no-store' });
+      if (!res.ok) return;
+      const json = (await res.json()) as {
+        success?: boolean;
+        data?: {
+          hasSessionsDot: boolean;
+          hasDuesDot: boolean;
+          vapidPublicKey: string | null;
+        };
+      };
+      if (json.success && json.data) {
+        const onSessionsPage = pathname.startsWith('/dashboard/sessions');
+        setHasSessionsDot(onSessionsPage ? false : json.data.hasSessionsDot);
+        setHasDuesDot(json.data.hasDuesDot);
+        if (json.data.vapidPublicKey) {
+          setVapidPublicKey(json.data.vapidPublicKey);
+        }
+      }
+    } catch {
+      // Abaikan kesalahan jaringan sementara pada polling badge
+    }
+  }, [pathname]);
+
+  /**
+   * Menandai halaman Rapat sudah dilihat sehingga Red Dot langsung hilang.
+   */
+  const markSessionsSeen = useCallback(async () => {
+    setHasSessionsDot(false);
+    try {
+      await fetch('/api/notifications/mark-sessions-seen', { method: 'POST' });
+    } catch {
+      // Abaikan kesalahan sementara
+    }
+  }, []);
 
   useEffect(() => {
     setPendingHref(null);
-    // Reset scroll internal ke atas saat pindah halaman tanpa menggeser Header/Footer
     mainRef.current?.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname]);
+    if (pathname.startsWith('/dashboard/sessions')) {
+      void markSessionsSeen();
+    }
+    void fetchBadges();
+  }, [pathname, fetchBadges, markSessionsSeen]);
+
+  // Refresh badge saat tab kembali aktif atau setiap 60 detik
+  useEffect(() => {
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void fetchBadges();
+      }
+    };
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void fetchBadges();
+      }
+    }, 60_000);
+
+    return () => {
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+      window.clearInterval(interval);
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, [fetchBadges]);
+
+  // Deteksi dukungan Web Push & status langganan perangkat saat ini
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      !('serviceWorker' in navigator) ||
+      !('PushManager' in window) ||
+      !('Notification' in window)
+    ) {
+      setPushState('unsupported');
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      setPushState('denied');
+      return;
+    }
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+        const existing = await reg.pushManager.getSubscription();
+        if (!cancelled) {
+          setPushState(existing ? 'subscribed' : 'idle');
+        }
+      } catch {
+        if (!cancelled) setPushState('idle');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /**
+   * Mengaktifkan atau menonaktifkan Web Push Notification pada perangkat ini.
+   */
+  async function handleTogglePush() {
+    if (pushState === 'busy') return;
+    if (pushState === 'unsupported') {
+      showToast('Browser/perangkat ini belum mendukung Web Push Notification.');
+      return;
+    }
+    if (pushState === 'denied') {
+      showToast('Izin notifikasi diblokir. Aktifkan di pengaturan browser/HP Anda.');
+      return;
+    }
+
+    setPushState('busy');
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      await navigator.serviceWorker.ready;
+      const existing = await registration.pushManager.getSubscription();
+
+      if (existing) {
+        const endpoint = existing.endpoint;
+        await existing.unsubscribe();
+        await fetch('/api/notifications/subscribe', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint }),
+        });
+        setPushState('idle');
+        showToast('Notifikasi perangkat dinonaktifkan.');
+        return;
+      }
+
+      const publicKey = vapidPublicKey ?? process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null;
+      if (!publicKey) {
+        setPushState('idle');
+        showToast('Konfigurasi VAPID server belum aktif.');
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setPushState(permission === 'denied' ? 'denied' : 'idle');
+        showToast('Izin notifikasi tidak diberikan.');
+        return;
+      }
+
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
+      const json = subscription.toJSON();
+      if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
+        throw new Error('Data langganan push tidak lengkap.');
+      }
+
+      const res = await fetch('/api/notifications/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: json.endpoint,
+          keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
+        }),
+      });
+      if (!res.ok) {
+        throw new Error('Gagal menyimpan langganan notifikasi ke server.');
+      }
+
+      setPushState('subscribed');
+      showToast('Notifikasi perangkat aktif!');
+    } catch {
+      setPushState('idle');
+      showToast('Gagal mengatur notifikasi perangkat. Coba lagi.');
+    }
+  }
 
   const effectivePath = pendingHref ?? pathname;
   const roleBadge = getRoleBadge(profile.role);
@@ -76,30 +295,65 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   const canManageDues = profile.role === 'BENDAHARA';
 
   const navItems = [
-    { href: '/dashboard', label: 'Beranda', matchExact: true },
-    { href: '/dashboard/sessions', label: 'Rapat', matchExact: false },
-    { href: '/dashboard/dues', label: 'Denda', matchExact: true },
+    { href: '/dashboard', label: 'Beranda', matchExact: true, showDot: false },
+    { href: '/dashboard/sessions', label: 'Rapat', matchExact: false, showDot: hasSessionsDot },
+    { href: '/dashboard/dues', label: 'Denda', matchExact: true, showDot: hasDuesDot },
     ...(canManageDues
-      ? [{ href: '/dashboard/dues/manage', label: 'Kelola Denda', matchExact: false }]
+      ? [
+          {
+            href: '/dashboard/dues/manage',
+            label: 'Kelola Denda',
+            matchExact: false,
+            showDot: false,
+          },
+        ]
       : []),
-    ...(isAdmin ? [{ href: '/dashboard/admin', label: 'Admin PSDM', matchExact: false }] : []),
+    ...(isAdmin
+      ? [{ href: '/dashboard/admin', label: 'Admin PSDM', matchExact: false, showDot: false }]
+      : []),
   ];
 
   const desktopTabs = [
     ...navItems.map((item) => ({ ...item, isScan: false })),
-    { href: '/dashboard/checkin', label: 'Scan QR', matchExact: false, isScan: true },
+    {
+      href: '/dashboard/checkin',
+      label: 'Scan QR',
+      matchExact: false,
+      showDot: false,
+      isScan: true,
+    },
   ];
 
   const mobileTabs = [
-    { href: '/dashboard', label: 'Beranda', icon: Home, matchExact: true },
-    { href: '/dashboard/checkin', label: 'Scan QR', icon: QrCode, matchExact: false },
-    { href: '/dashboard/sessions', label: 'Rapat', icon: Calendar, matchExact: false },
-    { href: '/dashboard/dues', label: 'Denda', icon: DollarSign, matchExact: true },
+    { href: '/dashboard', label: 'Beranda', icon: Home, matchExact: true, showDot: false },
+    { href: '/dashboard/checkin', label: 'Scan QR', icon: QrCode, matchExact: false, showDot: false },
+    {
+      href: '/dashboard/sessions',
+      label: 'Rapat',
+      icon: Calendar,
+      matchExact: false,
+      showDot: hasSessionsDot,
+    },
+    {
+      href: '/dashboard/dues',
+      label: 'Denda',
+      icon: DollarSign,
+      matchExact: true,
+      showDot: hasDuesDot,
+    },
     ...(canManageDues
-      ? [{ href: '/dashboard/dues/manage', label: 'Kelola', icon: ClipboardCheck, matchExact: false }]
+      ? [
+          {
+            href: '/dashboard/dues/manage',
+            label: 'Kelola',
+            icon: ClipboardCheck,
+            matchExact: false,
+            showDot: false,
+          },
+        ]
       : []),
     ...(isAdmin
-      ? [{ href: '/dashboard/admin', label: 'Admin', icon: Shield, matchExact: false }]
+      ? [{ href: '/dashboard/admin', label: 'Admin', icon: Shield, matchExact: false, showDot: false }]
       : []),
   ];
 
@@ -150,13 +404,13 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                 <p className="whitespace-nowrap text-xs font-extrabold tracking-tight text-[#F4F9FC] sm:text-sm">
                   Sewangi QR
                 </p>
-                <p className="max-w-[78px] truncate text-[10px] font-medium text-[#A5BCC8] sm:max-w-none sm:text-[11px]">
+                <p className="max-w-[70px] truncate text-[10px] font-medium text-[#A5BCC8] sm:max-w-none sm:text-[11px]">
                   {profile.division}
                 </p>
               </div>
             </Link>
 
-            {/* Desktop Nav with Spring Physics layoutId Glass Morph */}
+            {/* Desktop Nav with Spring Physics layoutId Glass Morph + Red Dot Indicators */}
             <LayoutGroup id="desktop-glass-nav">
               <nav className="relative hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
                 {desktopTabs.map((item) => {
@@ -166,7 +420,10 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                       key={item.href}
                       href={item.href}
                       prefetch={true}
-                      onClick={() => setPendingHref(item.href)}
+                      onClick={() => {
+                        setPendingHref(item.href);
+                        if (item.href === '/dashboard/sessions') setHasSessionsDot(false);
+                      }}
                       aria-current={active ? 'page' : undefined}
                       className="relative rounded-full px-3.5 py-1.5 text-xs font-semibold"
                     >
@@ -194,6 +451,12 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                         )}
                         <span>{item.label}</span>
                       </motion.span>
+                      {item.showDot && (
+                        <span
+                          aria-label={`Notifikasi baru pada ${item.label}`}
+                          className="pointer-events-none absolute right-0.5 top-0.5 z-20 h-2.5 w-2.5 rounded-full bg-[#FF2D20] ring-2 ring-[#0A161E]"
+                        />
+                      )}
                     </Link>
                   );
                 })}
@@ -218,6 +481,42 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                 {roleBadge.label} • Edit
               </span>
             </Link>
+
+            {pushState !== 'unsupported' && (
+              <button
+                type="button"
+                onClick={handleTogglePush}
+                disabled={pushState === 'busy'}
+                title={
+                  pushState === 'subscribed'
+                    ? 'Notifikasi aktif — klik untuk menonaktifkan'
+                    : pushState === 'denied'
+                      ? 'Izin notifikasi diblokir di browser/HP'
+                      : 'Aktifkan notifikasi perangkat'
+                }
+                aria-label={
+                  pushState === 'subscribed'
+                    ? 'Nonaktifkan notifikasi perangkat'
+                    : 'Aktifkan notifikasi perangkat'
+                }
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition disabled:opacity-50 ${
+                  pushState === 'subscribed'
+                    ? 'border-[#226650] bg-[#133A2E]/90 text-[#6EE7B7] hover:bg-[#133A2E]'
+                    : pushState === 'denied'
+                      ? 'border-[#7A2E3F] bg-[#3D1822]/85 text-[#FDA4AF]'
+                      : 'border-[#294959] bg-[#091720]/85 text-[#C6DCE6] hover:bg-[#091720] hover:text-white'
+                }`}
+              >
+                {pushState === 'subscribed' ? (
+                  <BellRing className="h-3.5 w-3.5" />
+                ) : pushState === 'denied' ? (
+                  <BellOff className="h-3.5 w-3.5" />
+                ) : (
+                  <Bell className="h-3.5 w-3.5" />
+                )}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleLogout}
@@ -228,6 +527,17 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
             </button>
           </div>
         </header>
+
+        {pushToast && (
+          <div className="pointer-events-none mx-auto mt-2 flex max-w-md justify-center">
+            <div
+              role="status"
+              className="liquid-glass-bar pointer-events-auto rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-[#F4F9FC] shadow-lg backdrop-blur-2xl"
+            >
+              {pushToast}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Locked Floating Mobile Bottom Dock (overlaid on top of scrolling content) */}
@@ -250,7 +560,10 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                     key={tab.href}
                     href={tab.href}
                     prefetch={true}
-                    onClick={() => setPendingHref(tab.href)}
+                    onClick={() => {
+                      setPendingHref(tab.href);
+                      if (tab.href === '/dashboard/sessions') setHasSessionsDot(false);
+                    }}
                     aria-current={active ? 'page' : undefined}
                     className="relative flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold"
                   >
@@ -273,6 +586,12 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                       <Icon className="h-4.5 w-4.5" strokeWidth={active ? 2.2 : 1.9} />
                       <span className="mt-0.5">{tab.label}</span>
                     </motion.span>
+                    {tab.showDot && (
+                      <span
+                        aria-label={`Notifikasi baru pada ${tab.label}`}
+                        className="pointer-events-none absolute right-2 top-0.5 z-20 h-2.5 w-2.5 rounded-full bg-[#FF2D20] ring-2 ring-[#0A161E]"
+                      />
+                    )}
                   </Link>
                 );
               })}

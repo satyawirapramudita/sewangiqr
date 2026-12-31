@@ -204,3 +204,22 @@ export const adminOrgSettingsSchema = z.object({
   defaultPenaltyPerInterval: z.number().int().min(0).max(500000),
   defaultMaxPenalty: z.number().int().min(0).max(1000000),
 });
+
+export const pushSubscriptionSchema = z.object({
+  endpoint: z
+    .string({ error: 'Endpoint push wajib diisi.' })
+    .trim()
+    .url('Format endpoint push tidak valid.')
+    .refine((v) => v.startsWith('https://'), 'Endpoint push wajib menggunakan HTTPS.'),
+  keys: z.object({
+    p256dh: z.string({ error: 'Kunci p256dh wajib diisi.' }).trim().min(16).max(512),
+    auth: z.string({ error: 'Kunci auth wajib diisi.' }).trim().min(8).max(256),
+  }),
+});
+
+export const pushUnsubscribeSchema = z.object({
+  endpoint: z
+    .string({ error: 'Endpoint push wajib diisi.' })
+    .trim()
+    .url('Format endpoint push tidak valid.'),
+});

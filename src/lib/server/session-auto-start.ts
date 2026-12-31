@@ -5,6 +5,7 @@
  */
 
 import type { AttendanceSessionRow } from '@/lib/domain/types';
+import { notifySessionStarted } from './push-notifications';
 import { createSupabaseAdminClient } from './supabase-server';
 
 /**
@@ -37,6 +38,10 @@ export async function syncSessionAutoStartIfDue(
     .in('status', ['SCHEDULED', 'EARLY_CHECKIN'])
     .select('*')
     .maybeSingle<AttendanceSessionRow>();
+
+  if (activated) {
+    await notifySessionStarted({ id: activated.id, title: activated.title });
+  }
 
   return activated ?? session;
 }
