@@ -190,15 +190,27 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
         void fetchBadges();
       }
     };
+    const onSwMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === 'SEWANGI_REFRESH_BADGES') {
+        void fetchBadges();
+      }
+    };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', onSwMessage);
+    }
+
     window.addEventListener('focus', onFocusOrVisible);
     document.addEventListener('visibilitychange', onFocusOrVisible);
     const interval = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         void fetchBadges();
       }
-    }, 60_000);
+    }, 20_000);
 
     return () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', onSwMessage);
+      }
       window.removeEventListener('focus', onFocusOrVisible);
       document.removeEventListener('visibilitychange', onFocusOrVisible);
       window.clearInterval(interval);
@@ -418,7 +430,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   }
 
   return (
-    <div className="ocean-backdrop relative h-dvh w-full overflow-hidden text-[#F4F9FC]">
+    <div className="ocean-backdrop fixed inset-0 w-full overflow-hidden text-[#F4F9FC]">
       {/* Full-Height Scrollable Main Content — glides visibly behind frosted Header & Footer */}
       <main
         ref={mainRef}
@@ -637,7 +649,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
 
       {/* Locked Floating Mobile Bottom Dock (overlaid on top of scrolling content) */}
       <LayoutGroup id="mobile-glass-dock">
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-40 px-3 md:hidden">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 px-3 md:hidden">
           <nav
             aria-label="Navigasi Bawah Mobile"
             className="liquid-glass-bar pointer-events-auto mx-auto w-full max-w-md rounded-full p-1.5 backdrop-blur-2xl"

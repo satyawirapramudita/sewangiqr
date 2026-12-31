@@ -38,17 +38,26 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: '/icon.png',
-      badge: '/icon.png',
-      tag: payload.tag,
-      renotify: true,
-      silent: false,
-      timestamp: Date.now(),
-      vibrate: [120, 60, 120],
-      data: { url: payload.url },
-    })
+    Promise.all([
+      self.registration.showNotification(payload.title, {
+        body: payload.body,
+        icon: '/icon.png',
+        badge: '/icon.png',
+        tag: payload.tag,
+        renotify: true,
+        silent: false,
+        timestamp: Date.now(),
+        vibrate: [200, 100, 200],
+        data: { url: payload.url },
+      }),
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((windowClients) => {
+          for (const client of windowClients) {
+            client.postMessage({ type: 'SEWANGI_REFRESH_BADGES' });
+          }
+        }),
+    ])
   );
 });
 
