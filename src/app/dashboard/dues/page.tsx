@@ -9,6 +9,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import type { MonthlyRotgReportPayload } from '@/app/api/reports/monthly-rotg/route';
+import { KpiGridSkeleton, ListRowsSkeleton, SkeletonBlock } from '@/components/OceanSkeleton';
 import {
   formatJakartaDateTime,
   formatMonthLabelId,
@@ -119,8 +120,15 @@ export default function PersonalDuesPage() {
       )}
 
       {loading || !report ? (
-        <div className="ocean-card-1 rounded-3xl p-10 text-center text-xs text-[#A5BCC8]">
-          Memuat rekap denda pribadi...
+        <div className="space-y-5">
+          <KpiGridSkeleton count={3} />
+          <section className="ocean-card-2 space-y-3 rounded-3xl p-5">
+            <div className="space-y-1.5 border-b border-[#2E5263] pb-3">
+              <SkeletonBlock className="h-4 w-48 rounded-md" />
+              <SkeletonBlock className="h-3 w-64 max-w-full rounded-md" />
+            </div>
+            <ListRowsSkeleton rows={4} />
+          </section>
         </div>
       ) : (
         <>

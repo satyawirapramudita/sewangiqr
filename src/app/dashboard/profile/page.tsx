@@ -8,6 +8,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
+import { SkeletonBlock } from '@/components/OceanSkeleton';
 import { KKN_DIVISIONS, type ProfileRow } from '@/lib/domain/types';
 import { getRoleBadge } from '@/lib/ui/formatters';
 
@@ -105,7 +106,28 @@ export default function AccountProfilePage() {
   }
 
   if (loading) {
-    return <div className="p-10 text-center text-xs text-[#A5BCC8]">Memuat profil akun...</div>;
+    return (
+      <div className="mx-auto max-w-2xl space-y-5" aria-busy="true">
+        <div>
+          <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#F4F9FC] sm:text-2xl">
+            Edit Akun Saya
+          </h1>
+          <p className="text-xs text-[#A5BCC8]">
+            Perbarui identitas akun, email aktif untuk kode verifikasi 2FA, divisi, atau kata sandi
+            Anda.
+          </p>
+        </div>
+        <div className="ocean-card-0 space-y-4 rounded-3xl p-5 sm:p-6">
+          <SkeletonBlock className="h-10 w-full rounded-xl" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SkeletonBlock className="h-10 w-full rounded-xl" />
+            <SkeletonBlock className="h-10 w-full rounded-xl" />
+          </div>
+          <SkeletonBlock className="h-10 w-full rounded-xl" />
+          <SkeletonBlock className="h-24 w-full rounded-2xl" />
+        </div>
+      </div>
+    );
   }
 
   const roleBadge = profile ? getRoleBadge(profile.role) : null;

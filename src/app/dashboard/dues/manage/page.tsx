@@ -10,6 +10,7 @@ import { Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MonthlyRotgReportPayload } from '@/app/api/reports/monthly-rotg/route';
+import { KpiGridSkeleton, ListRowsSkeleton, SkeletonBlock } from '@/components/OceanSkeleton';
 import { formatMonthLabelId, formatRupiah } from '@/lib/ui/formatters';
 
 /**
@@ -202,8 +203,15 @@ export default function ManageDuesPage() {
       )}
 
       {loading || !report ? (
-        <div className="ocean-card-1 rounded-3xl p-10 text-center text-xs text-[#A5BCC8]">
-          Memuat rekap denda seluruh anggota...
+        <div className="space-y-5">
+          <KpiGridSkeleton count={3} />
+          <section className="ocean-card-2 space-y-3 rounded-3xl p-5">
+            <div className="space-y-2 border-b border-[#2E5263] pb-3">
+              <SkeletonBlock className="h-4 w-56 rounded-md" />
+              <SkeletonBlock className="h-9 w-full rounded-xl" />
+            </div>
+            <ListRowsSkeleton rows={5} />
+          </section>
         </div>
       ) : (
         <>

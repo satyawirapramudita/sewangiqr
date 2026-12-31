@@ -9,6 +9,7 @@
 import { Pencil, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { SafeOrgSettingsData } from '@/app/api/admin/settings/route';
+import { ListRowsSkeleton, SkeletonBlock } from '@/components/OceanSkeleton';
 import { KKN_DIVISIONS, type ProfileRow, type UserRole } from '@/lib/domain/types';
 
 /**
@@ -304,7 +305,31 @@ export default function AdminPsdmConsolePage() {
   }
 
   if (loading) {
-    return <div className="p-10 text-center text-xs text-[#A5BCC8]">Memuat konsol Admin PSDM...</div>;
+    return (
+      <div className="space-y-6" aria-busy="true">
+        <div>
+          <h1 className="text-xl font-extrabold tracking-[-0.02em] text-[#F4F9FC] sm:text-2xl">
+            Konsol Admin PSDM
+          </h1>
+          <p className="text-xs text-[#A5BCC8]">
+            Kelola akun &amp; peran (Anggota / Bendahara / PSDM), Kode Undangan Tim, Default ROTG,
+            dan Outbox Google Sheets.
+          </p>
+        </div>
+        <div className="ocean-card-0 space-y-3 rounded-3xl p-5">
+          <SkeletonBlock className="h-4 w-56 rounded-md" />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <SkeletonBlock className="h-10 w-full rounded-xl" />
+            <SkeletonBlock className="h-10 w-full rounded-xl" />
+            <SkeletonBlock className="h-10 w-full rounded-xl" />
+          </div>
+        </div>
+        <div className="ocean-card-2 space-y-3 rounded-3xl p-5">
+          <SkeletonBlock className="h-4 w-48 rounded-md" />
+          <ListRowsSkeleton rows={5} />
+        </div>
+      </div>
+    );
   }
 
   if (forbidden) {

@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { SessionListItem, SessionsListPayload } from '@/app/api/sessions/route';
+import { ListRowsSkeleton } from '@/components/OceanSkeleton';
 import type { AttendanceSessionRow } from '@/lib/domain/types';
 import {
   buildWhatsappInviteText,
@@ -424,8 +425,8 @@ export default function SessionsPage() {
 
       {/* Sessions List (Tier 2) */}
       {loading ? (
-        <div className="ocean-card-1 rounded-3xl p-10 text-center text-xs text-[#A5BCC8]">
-          Memuat daftar sesi rapat...
+        <div className="ocean-card-2 rounded-3xl p-4 sm:p-5">
+          <ListRowsSkeleton rows={4} />
         </div>
       ) : filtered.length === 0 ? (
         <div className="ocean-card-1 rounded-3xl border-dashed p-10 text-center text-xs text-[#A5BCC8]">

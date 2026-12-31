@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { SessionDetailPayload } from '@/app/api/sessions/[id]/route';
+import { ListRowsSkeleton, SkeletonBlock } from '@/components/OceanSkeleton';
 import type { IzinType } from '@/lib/domain/types';
 import {
   buildWhatsappInviteText,
@@ -233,7 +234,27 @@ export default function SessionCockpitPage() {
   }
 
   if (loading) {
-    return <div className="p-10 text-center text-xs text-[#A5BCC8]">Memuat kokpit rapat...</div>;
+    return (
+      <div className="space-y-5" aria-busy="true">
+        <div className="flex items-center justify-between">
+          <Link href="/dashboard/sessions" className="text-xs font-bold text-[#93C5FD] hover:underline">
+            ← Semua Sesi Rapat
+          </Link>
+          <SkeletonBlock className="h-8 w-40 rounded-xl" />
+        </div>
+        <div className="ocean-card-0 space-y-3 rounded-3xl p-5">
+          <SkeletonBlock className="h-6 w-64 rounded-lg" />
+          <SkeletonBlock className="h-3.5 w-80 max-w-full rounded-md" />
+          <div className="flex gap-2 pt-2">
+            <SkeletonBlock className="h-9 w-36 rounded-xl" />
+            <SkeletonBlock className="h-9 w-36 rounded-xl" />
+          </div>
+        </div>
+        <div className="ocean-card-2 rounded-3xl p-5">
+          <ListRowsSkeleton rows={4} />
+        </div>
+      </div>
+    );
   }
 
   if (!detail) {

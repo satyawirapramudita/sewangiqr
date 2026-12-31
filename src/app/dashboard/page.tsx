@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { MonthlyRotgReportPayload } from '@/app/api/reports/monthly-rotg/route';
 import type { SessionListItem, SessionsListPayload } from '@/app/api/sessions/route';
+import { ListRowsSkeleton, SkeletonBlock } from '@/components/OceanSkeleton';
 import {
   formatJakartaDateTime,
   formatMonthLabelId,
@@ -91,7 +92,8 @@ export default function DashboardHomePage() {
             </p>
           </div>
           <Link
-            href="/checkin"
+            href="/dashboard/checkin"
+            prefetch={true}
             className="ocean-btn-primary inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-extrabold shadow-lg transition active:scale-[0.98]"
           >
             <QrCode className="h-5 w-5" strokeWidth={2.2} />
@@ -109,11 +111,19 @@ export default function DashboardHomePage() {
                 Denda ROTG Saya •{' '}
                 {report ? formatMonthLabelId(report.selectedPeriodMonth) : 'Bulan Ini'}
               </p>
-              <p className="mt-1.5 text-3xl font-extrabold tracking-[-0.02em] text-[#ECF2F5]">
-                {loading ? '...' : formatRupiah(myDues?.totalRotgAmount ?? 0)}
-              </p>
+              <div className="mt-1.5">
+                {loading ? (
+                  <SkeletonBlock className="h-9 w-36 rounded-lg" />
+                ) : (
+                  <p className="text-3xl font-extrabold tracking-[-0.02em] text-[#ECF2F5]">
+                    {formatRupiah(myDues?.totalRotgAmount ?? 0)}
+                  </p>
+                )}
+              </div>
             </div>
-            {!loading && (
+            {loading ? (
+              <SkeletonBlock className="h-6 w-24 rounded-full" />
+            ) : (
               <span
                 className={`rounded-full border px-3 py-1 text-xs font-bold ${
                   !hasFine
@@ -184,7 +194,7 @@ export default function DashboardHomePage() {
         </div>
 
         {loading ? (
-          <p className="py-6 text-center text-xs text-[#A5BCC8]">Memuat daftar rapat...</p>
+          <ListRowsSkeleton rows={3} />
         ) : openSessions.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#355C6E] bg-[#08151D] p-6 text-center text-xs text-[#A5BCC8]">
             Belum ada rapat aktif atau terjadwal saat ini.

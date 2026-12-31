@@ -136,3 +136,24 @@ body {
 .safe-bottom-bar {
   bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
 }
+
+/* Dark Ocean Shimmer Skeleton (60fps GPU transform-only animation) */
+@keyframes ocean-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.ocean-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(21, 46, 59, 0.72) 25%,
+    rgba(46, 82, 99, 0.85) 50%,
+    rgba(21, 46, 59, 0.72) 75%
+  );
+  background-size: 200% 100%;
+  animation: ocean-shimmer 1.5s ease-in-out infinite;
+}

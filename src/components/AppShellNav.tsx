@@ -1,14 +1,15 @@
 'use client';
 
 /**
- * @fileoverview Shell Navigasi Mobile-First (`AppShellNav`).
- * Menampilkan Top Header di desktop & mobile, serta Bottom Navigation Bar ramah jempol di layar HP.
+ * @fileoverview Shell Navigasi Mobile-First (`AppShellNav`) dengan Floating Liquid Glass Chrome.
+ * Menggunakan optimistic active tab state + sliding glass pill animation agar highlight icon
+ * langsung berpindah tanpa delay saat user menekan menu di mobile maupun desktop.
  */
 
 import { Calendar, ClipboardCheck, DollarSign, Home, QrCode, Shield } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ProfileRow } from '@/lib/domain/types';
 import { getRoleBadge } from '@/lib/ui/formatters';
 
@@ -30,15 +31,39 @@ function getAccountInitials(fullName: string): string {
 }
 
 /**
+ * Memeriksa kecocokan path terhadap target navigasi.
+ * @param currentPath - Path aktif atau path pending.
+ * @param href - Target path navigasi.
+ * @param matchExact - True jika hanya cocok persis.
+ * @returns Boolean aktif.
+ */
+function matchesRoute(currentPath: string, href: string, matchExact: boolean): boolean {
+  const normalizedPath = currentPath.replace(/\/$/, '') || '/';
+  const normalizedHref = href.replace(/\/$/, '') || '/';
+  if (normalizedHref === '/dashboard/checkin' && normalizedPath === '/checkin') {
+    return true;
+  }
+  if (matchExact) return normalizedPath === normalizedHref;
+  return normalizedPath === normalizedHref || normalizedPath.startsWith(`${normalizedHref}/`);
+}
+
+/**
  * Komponen tata letak navigasi utama bagi pengguna terautentikasi (Anggota, Bendahara, Admin PSDM).
  * @param props - Profil pengguna aktif dan konten halaman.
- * @returns Tata letak dengan header + bottom nav mobile.
+ * @returns Tata letak dengan Floating Liquid Glass Header & Sliding Bottom Dock.
  */
 export function AppShellNav({ profile, children }: AppShellNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  // Optimistic pending href: langsung memindahkan highlight di frame yang sama saat user tap
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
 
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  const effectivePath = pendingHref ?? pathname;
   const roleBadge = getRoleBadge(profile.role);
   const isAdmin = profile.role === 'ADMIN_PSDM';
   const canManageDues = profile.role === 'BENDAHARA';
@@ -54,18 +79,22 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
     ...(isAdmin ? [{ href: '/dashboard/admin', label: 'Admin PSDM', matchExact: false }] : []),
   ];
 
-  /**
-   * Memeriksa apakah link navigasi sedang aktif.
-   * @param href - Target path.
-   * @param matchExact - True jika hanya cocok persis.
-   * @returns Boolean aktif.
-   */
-  function isActive(href: string, matchExact: boolean): boolean {
-    const normalizedPath = pathname.replace(/\/$/, '') || '/';
-    const normalizedHref = href.replace(/\/$/, '') || '/';
-    if (matchExact) return normalizedPath === normalizedHref;
-    return normalizedPath === normalizedHref || normalizedPath.startsWith(`${normalizedHref}/`);
-  }
+  const mobileTabs = [
+    { href: '/dashboard', label: 'Beranda', icon: Home, matchExact: true },
+    { href: '/dashboard/checkin', label: 'Scan QR', icon: QrCode, matchExact: false },
+    { href: '/dashboard/sessions', label: 'Rapat', icon: Calendar, matchExact: false },
+    { href: '/dashboard/dues', label: 'Denda', icon: DollarSign, matchExact: true },
+    ...(canManageDues
+      ? [{ href: '/dashboard/dues/manage', label: 'Kelola', icon: ClipboardCheck, matchExact: false }]
+      : []),
+    ...(isAdmin
+      ? [{ href: '/dashboard/admin', label: 'Admin', icon: Shield, matchExact: false }]
+      : []),
+  ];
+
+  const activeMobileIdx = mobileTabs.findIndex((t) =>
+    matchesRoute(effectivePath, t.href, t.matchExact)
+  );
 
   /**
    * Menghapus sesi login melalui POST `/api/auth/logout`.
@@ -86,7 +115,12 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
       <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
         <header className="liquid-glass-bar mx-auto flex max-w-6xl items-center justify-between rounded-full px-3.5 py-2 backdrop-blur-2xl sm:px-5">
           <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="flex items-center gap-2.5">
+            <Link
+              href="/dashboard"
+              prefetch={true}
+              onClick={() => setPendingHref('/dashboard')}
+              className="flex items-center gap-2.5"
+            >
               <div
                 aria-label={`Inisial ${profile.full_name}`}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#4D768A] bg-[#091720] text-xs font-extrabold tracking-wide text-[#ECF2F5]"
@@ -102,12 +136,14 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
             {/* Desktop Nav */}
             <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
               {navItems.map((item) => {
-                const active = isActive(item.href, item.matchExact);
+                const active = matchesRoute(effectivePath, item.href, item.matchExact);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    prefetch={true}
+                    onClick={() => setPendingHref(item.href)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
                       active
                         ? 'liquid-glass-pill-active text-[#F4F9FC]'
                         : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
@@ -118,8 +154,14 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                 );
               })}
               <Link
-                href="/checkin"
-                className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#C6DCE6] transition hover:bg-white/10 hover:text-white"
+                href="/dashboard/checkin"
+                prefetch={true}
+                onClick={() => setPendingHref('/dashboard/checkin')}
+                className={`ml-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                  matchesRoute(effectivePath, '/dashboard/checkin', false)
+                    ? 'liquid-glass-pill-active text-[#F4F9FC]'
+                    : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
+                }`}
               >
                 <QrCode className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>Scan QR</span>
@@ -130,6 +172,8 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
           <div className="flex items-center gap-2">
             <Link
               href="/dashboard/profile"
+              prefetch={true}
+              onClick={() => setPendingHref('/dashboard/profile')}
               title="Edit Akun Saya"
               className="rounded-full px-2.5 py-1 text-right transition hover:bg-white/10"
             >
@@ -157,97 +201,52 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
       {/* Main Content */}
       <main className="pb-safe-nav mx-auto max-w-6xl px-4 py-5 sm:px-6 md:pb-10">{children}</main>
 
-      {/* Floating Liquid Glass Mobile Bottom Dock */}
+      {/* Floating Liquid Glass Mobile Bottom Dock with Smooth Sliding Pill */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="safe-bottom-bar liquid-glass-bar fixed inset-x-3 z-40 mx-auto max-w-md rounded-full px-2 py-1.5 backdrop-blur-2xl md:hidden"
+        className="safe-bottom-bar liquid-glass-bar fixed inset-x-3 z-40 mx-auto max-w-md rounded-full p-1.5 backdrop-blur-2xl md:hidden"
       >
         <div
-          className={`grid items-center gap-1 ${
-            isAdmin || canManageDues ? 'grid-cols-5' : 'grid-cols-4'
+          className={`relative grid items-center ${
+            mobileTabs.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
           }`}
         >
-          <Link
-            href="/dashboard"
-            aria-current={isActive('/dashboard', true) ? 'page' : undefined}
-            className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
-              isActive('/dashboard', true)
-                ? 'liquid-glass-pill-active text-[#F4F9FC]'
-                : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            <Home className="h-4.5 w-4.5" strokeWidth={2} />
-            <span className="mt-0.5">Beranda</span>
-          </Link>
-
-          <Link
-            href="/checkin"
-            aria-current={isActive('/checkin', false) ? 'page' : undefined}
-            className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
-              isActive('/checkin', false)
-                ? 'liquid-glass-pill-active text-[#F4F9FC]'
-                : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            <QrCode className="h-4.5 w-4.5" strokeWidth={2} />
-            <span className="mt-0.5">Scan QR</span>
-          </Link>
-
-          <Link
-            href="/dashboard/sessions"
-            aria-current={isActive('/dashboard/sessions', false) ? 'page' : undefined}
-            className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
-              isActive('/dashboard/sessions', false)
-                ? 'liquid-glass-pill-active text-[#F4F9FC]'
-                : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            <Calendar className="h-4.5 w-4.5" strokeWidth={2} />
-            <span className="mt-0.5">Rapat</span>
-          </Link>
-
-          <Link
-            href="/dashboard/dues"
-            aria-current={isActive('/dashboard/dues', true) ? 'page' : undefined}
-            className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
-              isActive('/dashboard/dues', true)
-                ? 'liquid-glass-pill-active text-[#F4F9FC]'
-                : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            <DollarSign className="h-4.5 w-4.5" strokeWidth={2} />
-            <span className="mt-0.5">Denda</span>
-          </Link>
-
-          {canManageDues && (
-            <Link
-              href="/dashboard/dues/manage"
-              aria-current={isActive('/dashboard/dues/manage', false) ? 'page' : undefined}
-              className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
-                isActive('/dashboard/dues/manage', false)
-                  ? 'liquid-glass-pill-active text-[#F4F9FC]'
-                  : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              <ClipboardCheck className="h-4.5 w-4.5" strokeWidth={2} />
-              <span className="mt-0.5">Kelola</span>
-            </Link>
+          {/* Animated Sliding Frosted Pill Indicator */}
+          {activeMobileIdx >= 0 && (
+            <div
+              aria-hidden="true"
+              className="liquid-glass-pill-active pointer-events-none absolute inset-y-0 left-0 rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                width: `${100 / mobileTabs.length}%`,
+                transform: `translateX(${activeMobileIdx * 100}%)`,
+              }}
+            />
           )}
 
-          {isAdmin && (
-            <Link
-              href="/dashboard/admin"
-              aria-current={isActive('/dashboard/admin', false) ? 'page' : undefined}
-              className={`flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition ${
-                isActive('/dashboard/admin', false)
-                  ? 'liquid-glass-pill-active text-[#F4F9FC]'
-                  : 'text-[#C6DCE6] hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              <Shield className="h-4.5 w-4.5" strokeWidth={2} />
-              <span className="mt-0.5">Admin</span>
-            </Link>
-          )}
+          {mobileTabs.map((tab, idx) => {
+            const Icon = tab.icon;
+            const active = idx === activeMobileIdx;
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                prefetch={true}
+                onClick={() => setPendingHref(tab.href)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative z-10 flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition-colors duration-200 ${
+                  active ? 'text-[#F4F9FC]' : 'text-[#A5BCC8] hover:text-white'
+                }`}
+              >
+                <Icon
+                  className={`h-4.5 w-4.5 transition-transform duration-200 ${
+                    active ? 'scale-105' : 'scale-100'
+                  }`}
+                  strokeWidth={active ? 2.2 : 1.9}
+                />
+                <span className="mt-0.5">{tab.label}</span>
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </div>
