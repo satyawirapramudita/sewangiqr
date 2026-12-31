@@ -84,7 +84,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
     <div className="min-h-screen text-[#F4F9FC]">
       {/* Floating Liquid Glass Top Header */}
       <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
-        <header className="liquid-glass-bar mx-auto flex max-w-6xl items-center justify-between rounded-full px-3.5 py-2 sm:px-5">
+        <header className="liquid-glass-bar mx-auto flex max-w-6xl items-center justify-between rounded-full px-3.5 py-2 backdrop-blur-2xl sm:px-5">
           <div className="flex items-center gap-4">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <div
@@ -160,7 +160,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
       {/* Floating Liquid Glass Mobile Bottom Dock */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="safe-bottom-bar liquid-glass-bar fixed inset-x-3 z-40 mx-auto max-w-md rounded-full px-2 py-1.5 md:hidden"
+        className="safe-bottom-bar liquid-glass-bar fixed inset-x-3 z-40 mx-auto max-w-md rounded-full px-2 py-1.5 backdrop-blur-2xl md:hidden"
       >
         <div
           className={`grid items-center gap-1 ${

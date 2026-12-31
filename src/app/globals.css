@@ -31,30 +31,33 @@ body {
 
 /* Frosted Liquid Glass Chrome — STRICTLY for Navigation Bars & Floating Docks (60fps mobile-safe) */
 .liquid-glass-bar {
+  isolation: isolate;
   background: linear-gradient(
     135deg,
-    rgba(230, 245, 252, 0.22) 0%,
-    rgba(184, 217, 232, 0.13) 50%,
-    rgba(224, 245, 252, 0.20) 100%
+    rgba(16, 39, 52, 0.80) 0%,
+    rgba(26, 56, 73, 0.72) 50%,
+    rgba(13, 33, 45, 0.82) 100%
   );
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid rgba(235, 248, 255, 0.34);
+  backdrop-filter: blur(44px) saturate(190%) brightness(1.08);
+  -webkit-backdrop-filter: blur(44px) saturate(190%) brightness(1.08);
+  border: 1px solid rgba(235, 248, 255, 0.36);
   box-shadow:
-    inset 1px 1.5px 6px rgba(242, 252, 255, 0.35),
-    inset -1px -1.5px 6px rgba(194, 237, 252, 0.22),
-    0 14px 30px -4px rgba(5, 13, 20, 0.52);
+    inset 0 1.5px 1.5px rgba(245, 252, 255, 0.38),
+    inset 0 -1.5px 4px rgba(175, 224, 242, 0.20),
+    0 16px 34px -4px rgba(4, 10, 16, 0.62);
 }
 
 .liquid-glass-pill-active {
   background: linear-gradient(
     135deg,
-    rgba(240, 250, 255, 0.34) 0%,
-    rgba(199, 230, 242, 0.20) 50%,
-    rgba(235, 250, 255, 0.30) 100%
+    rgba(235, 248, 255, 0.28) 0%,
+    rgba(190, 224, 238, 0.16) 50%,
+    rgba(230, 246, 255, 0.24) 100%
   );
-  border: 1px solid rgba(238, 250, 255, 0.55);
-  box-shadow: inset 0 1px 4px rgba(242, 252, 255, 0.38);
+  border: 1px solid rgba(238, 250, 255, 0.52);
+  box-shadow:
+    inset 0 1px 2px rgba(245, 252, 255, 0.42),
+    0 4px 12px rgba(4, 10, 16, 0.28);
 }
 
 /* Solid Multi-Tier Tonal Content Surfaces (Zero backdrop-blur for 60fps scrolling) */
