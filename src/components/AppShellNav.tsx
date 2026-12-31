@@ -11,7 +11,7 @@ import { LayoutGroup, motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProfileRow } from '@/lib/domain/types';
 import { getRoleBadge } from '@/lib/ui/formatters';
 
@@ -59,12 +59,15 @@ function matchesRoute(currentPath: string, href: string, matchExact: boolean): b
 export function AppShellNav({ profile, children }: AppShellNavProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const mainRef = useRef<HTMLElement | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   // Optimistic pending href: langsung memicu animasi spring di frame yang sama saat user klik/tap
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   useEffect(() => {
     setPendingHref(null);
+    // Reset scroll internal ke atas saat pindah halaman tanpa menggeser Header/Footer
+    mainRef.current?.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
   const effectivePath = pendingHref ?? pathname;
@@ -114,10 +117,18 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   }
 
   return (
-    <div className="min-h-dvh text-[#F4F9FC]">
-      {/* Floating Liquid Glass Top Header */}
-      <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
-        <header className="liquid-glass-bar mx-auto flex max-w-6xl items-center justify-between rounded-full px-3.5 py-2 backdrop-blur-2xl sm:px-5">
+    <div className="ocean-backdrop fixed inset-0 overflow-hidden text-[#F4F9FC]">
+      {/* Scrollable Main Content Container — glides underneath locked Header & Footer */}
+      <main
+        ref={mainRef}
+        className="pt-safe-header pb-safe-nav h-full w-full overflow-y-auto overflow-x-hidden overscroll-y-contain md:pb-10"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
+      </main>
+
+      {/* Locked Floating Liquid Glass Top Header — never moves or shifts */}
+      <div className="safe-top-bar pointer-events-none absolute inset-x-0 z-30 px-3 sm:px-6">
+        <header className="liquid-glass-bar pointer-events-auto mx-auto flex w-full max-w-6xl items-center justify-between rounded-full px-3.5 py-2 backdrop-blur-2xl sm:px-5">
           <div className="flex items-center gap-4">
             <Link
               href="/dashboard"
@@ -217,12 +228,9 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
         </header>
       </div>
 
-      {/* Main Content */}
-      <main className="pb-safe-nav mx-auto max-w-6xl px-4 py-5 sm:px-6 md:pb-10">{children}</main>
-
-      {/* Floating Liquid Glass Mobile Bottom Dock with Spring Physics layoutId Morph */}
+      {/* Locked Floating Liquid Glass Mobile Bottom Dock — never moves, shifts, or clips */}
       <LayoutGroup id="mobile-glass-dock">
-        <div className="safe-bottom-bar pointer-events-none fixed inset-x-0 z-40 px-3 md:hidden">
+        <div className="safe-bottom-bar pointer-events-none absolute inset-x-0 z-40 px-3 md:hidden">
           <nav
             aria-label="Navigasi Bawah Mobile"
             className="liquid-glass-bar pointer-events-auto mx-auto w-full max-w-md rounded-full p-1.5 backdrop-blur-2xl"

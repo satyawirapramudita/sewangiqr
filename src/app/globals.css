@@ -139,15 +139,21 @@ body {
   background-color: #52202e;
 }
 
-/* Safe area bottom padding for floating mobile bottom dock */
+/* Safe area top & bottom padding for internal scrollable main inside locked AppShell */
+.pt-safe-header {
+  padding-top: calc(5.25rem + env(safe-area-inset-top, 0px));
+}
+
 .pb-safe-nav {
   padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
 }
 
+.safe-top-bar {
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+}
+
 .safe-bottom-bar {
   bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-  transform: translate3d(0, 0, 0);
-  -webkit-transform: translate3d(0, 0, 0);
 }
 
 /* Dark Ocean Shimmer Skeleton (60fps GPU transform-only animation) */
