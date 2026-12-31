@@ -44,6 +44,8 @@ self.addEventListener('push', (event) => {
       badge: '/icon.png',
       tag: payload.tag,
       renotify: true,
+      silent: false,
+      timestamp: Date.now(),
       vibrate: [120, 60, 120],
       data: { url: payload.url },
     })

@@ -183,7 +183,7 @@ export async function sendPushToUsers(
               keys: { p256dh: sub.p256dh, auth: sub.auth },
             },
             serialized,
-            { TTL: 3600 }
+            { TTL: 3600, urgency: 'high' }
           );
           return { status: 'sent' as const, id: sub.id };
         } catch (err) {
