@@ -2,14 +2,15 @@
 
 /**
  * @fileoverview Shell Navigasi Mobile-First (`AppShellNav`) dengan Floating Liquid Glass Chrome.
- * Menggunakan optimistic active tab state + sliding glass pill animation agar highlight icon
- * langsung berpindah tanpa delay saat user menekan menu di mobile maupun desktop.
+ * Menggunakan Opsi 2: `motion/react` Spring Physics (`layoutId`) + optimistic active state
+ * sehingga *glass pill* bertransformasi elastis (momentum + overshoot lembut) di Desktop & Mobile.
  */
 
 import { Calendar, ClipboardCheck, DollarSign, Home, QrCode, Shield } from 'lucide-react';
+import { LayoutGroup, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ProfileRow } from '@/lib/domain/types';
 import { getRoleBadge } from '@/lib/ui/formatters';
 
@@ -17,6 +18,20 @@ interface AppShellNavProps {
   profile: ProfileRow;
   children: React.ReactNode;
 }
+
+const SPRING_DESKTOP = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 28,
+  mass: 0.85,
+};
+
+const SPRING_MOBILE = {
+  type: 'spring' as const,
+  stiffness: 440,
+  damping: 26,
+  mass: 0.8,
+};
 
 /**
  * Mengambil maksimal 2 huruf inisial dari nama lengkap akun untuk avatar header.
@@ -50,13 +65,13 @@ function matchesRoute(currentPath: string, href: string, matchExact: boolean): b
 /**
  * Komponen tata letak navigasi utama bagi pengguna terautentikasi (Anggota, Bendahara, Admin PSDM).
  * @param props - Profil pengguna aktif dan konten halaman.
- * @returns Tata letak dengan Floating Liquid Glass Header & Sliding Bottom Dock.
+ * @returns Tata letak dengan Floating Liquid Glass Header & Spring Morph Bottom Dock.
  */
 export function AppShellNav({ profile, children }: AppShellNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
-  // Optimistic pending href: langsung memindahkan highlight di frame yang sama saat user tap
+  // Optimistic pending href: langsung memicu animasi spring di frame yang sama saat user klik/tap
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   useEffect(() => {
@@ -84,36 +99,6 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
     { href: '/dashboard/checkin', label: 'Scan QR', matchExact: false, isScan: true },
   ];
 
-  const activeDesktopIdx = desktopTabs.findIndex((t) =>
-    matchesRoute(effectivePath, t.href, t.matchExact)
-  );
-
-  const desktopItemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
-  const [desktopPill, setDesktopPill] = useState<{ left: number; width: number; visible: boolean }>({
-    left: 0,
-    width: 0,
-    visible: false,
-  });
-
-  useLayoutEffect(() => {
-    function measurePill() {
-      if (activeDesktopIdx < 0) {
-        setDesktopPill((prev) => (prev.visible ? { ...prev, visible: false } : prev));
-        return;
-      }
-      const el = desktopItemRefs.current[activeDesktopIdx];
-      if (!el) return;
-      setDesktopPill({
-        left: el.offsetLeft,
-        width: el.offsetWidth,
-        visible: true,
-      });
-    }
-    measurePill();
-    window.addEventListener('resize', measurePill);
-    return () => window.removeEventListener('resize', measurePill);
-  }, [activeDesktopIdx]);
-
   const mobileTabs = [
     { href: '/dashboard', label: 'Beranda', icon: Home, matchExact: true },
     { href: '/dashboard/checkin', label: 'Scan QR', icon: QrCode, matchExact: false },
@@ -126,10 +111,6 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
       ? [{ href: '/dashboard/admin', label: 'Admin', icon: Shield, matchExact: false }]
       : []),
   ];
-
-  const activeMobileIdx = mobileTabs.findIndex((t) =>
-    matchesRoute(effectivePath, t.href, t.matchExact)
-  );
 
   /**
    * Menghapus sesi login melalui POST `/api/auth/logout`.
@@ -168,47 +149,49 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
               </div>
             </Link>
 
-            {/* Desktop Nav with Smooth Sliding Frosted Pill */}
-            <nav className="relative hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
-              {/* Animated Sliding Frosted Pill Indicator (Desktop) */}
-              <div
-                aria-hidden="true"
-                className="liquid-glass-pill-active pointer-events-none absolute inset-y-0 left-0 rounded-full transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{
-                  transform: `translate3d(${desktopPill.left}px, 0, 0)`,
-                  width: `${desktopPill.width}px`,
-                  opacity: desktopPill.visible ? 1 : 0,
-                }}
-              />
-              {desktopTabs.map((item, idx) => {
-                const active = idx === activeDesktopIdx;
-                return (
-                  <Link
-                    key={item.href}
-                    ref={(el) => {
-                      desktopItemRefs.current[idx] = el;
-                    }}
-                    href={item.href}
-                    prefetch={true}
-                    onClick={() => setPendingHref(item.href)}
-                    aria-current={active ? 'page' : undefined}
-                    className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
-                      active ? 'text-[#F4F9FC]' : 'text-[#C6DCE6] hover:text-white'
-                    }`}
-                  >
-                    {item.isScan && (
-                      <QrCode
-                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                          active ? 'scale-105' : 'scale-100'
+            {/* Desktop Nav with Spring Physics layoutId Glass Morph */}
+            <LayoutGroup id="desktop-glass-nav">
+              <nav className="relative hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
+                {desktopTabs.map((item) => {
+                  const active = matchesRoute(effectivePath, item.href, item.matchExact);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      prefetch={true}
+                      onClick={() => setPendingHref(item.href)}
+                      aria-current={active ? 'page' : undefined}
+                      className="relative rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                    >
+                      {active && (
+                        <motion.div
+                          layoutId="desktop-glass-pill"
+                          transition={SPRING_DESKTOP}
+                          aria-hidden="true"
+                          className="liquid-glass-pill-active pointer-events-none absolute inset-0 rounded-full"
+                        />
+                      )}
+                      <motion.span
+                        whileTap={{ scale: 0.94 }}
+                        className={`relative z-10 inline-flex items-center gap-1.5 transition-colors duration-200 ${
+                          active ? 'text-[#F4F9FC]' : 'text-[#C6DCE6] hover:text-white'
                         }`}
-                        strokeWidth={active ? 2.2 : 1.9}
-                      />
-                    )}
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
+                      >
+                        {item.isScan && (
+                          <QrCode
+                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                              active ? 'scale-110' : 'scale-100'
+                            }`}
+                            strokeWidth={active ? 2.2 : 1.9}
+                          />
+                        )}
+                        <span>{item.label}</span>
+                      </motion.span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </LayoutGroup>
           </div>
 
           <div className="flex items-center gap-2">
@@ -243,54 +226,54 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
       {/* Main Content */}
       <main className="pb-safe-nav mx-auto max-w-6xl px-4 py-5 sm:px-6 md:pb-10">{children}</main>
 
-      {/* Floating Liquid Glass Mobile Bottom Dock with Smooth Sliding Pill */}
-      <nav
-        aria-label="Navigasi Bawah Mobile"
-        className="safe-bottom-bar liquid-glass-bar fixed inset-x-3 z-40 mx-auto max-w-md rounded-full p-1.5 backdrop-blur-2xl md:hidden"
-      >
-        <div
-          className={`relative grid items-center ${
-            mobileTabs.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
-          }`}
+      {/* Floating Liquid Glass Mobile Bottom Dock with Spring Physics layoutId Morph */}
+      <LayoutGroup id="mobile-glass-dock">
+        <nav
+          aria-label="Navigasi Bawah Mobile"
+          className="safe-bottom-bar liquid-glass-bar fixed inset-x-3 z-40 mx-auto max-w-md rounded-full p-1.5 backdrop-blur-2xl md:hidden"
         >
-          {/* Animated Sliding Frosted Pill Indicator */}
-          {activeMobileIdx >= 0 && (
-            <div
-              aria-hidden="true"
-              className="liquid-glass-pill-active pointer-events-none absolute inset-y-0 left-0 rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={{
-                width: `${100 / mobileTabs.length}%`,
-                transform: `translateX(${activeMobileIdx * 100}%)`,
-              }}
-            />
-          )}
-
-          {mobileTabs.map((tab, idx) => {
-            const Icon = tab.icon;
-            const active = idx === activeMobileIdx;
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                prefetch={true}
-                onClick={() => setPendingHref(tab.href)}
-                aria-current={active ? 'page' : undefined}
-                className={`relative z-10 flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold transition-colors duration-200 ${
-                  active ? 'text-[#F4F9FC]' : 'text-[#A5BCC8] hover:text-white'
-                }`}
-              >
-                <Icon
-                  className={`h-4.5 w-4.5 transition-transform duration-200 ${
-                    active ? 'scale-105' : 'scale-100'
-                  }`}
-                  strokeWidth={active ? 2.2 : 1.9}
-                />
-                <span className="mt-0.5">{tab.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+          <div
+            className={`relative grid items-center ${
+              mobileTabs.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
+            }`}
+          >
+            {mobileTabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = matchesRoute(effectivePath, tab.href, tab.matchExact);
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  prefetch={true}
+                  onClick={() => setPendingHref(tab.href)}
+                  aria-current={active ? 'page' : undefined}
+                  className="relative flex flex-col items-center rounded-full py-1.5 text-[10px] font-bold"
+                >
+                  {active && (
+                    <motion.div
+                      layoutId="mobile-glass-pill"
+                      transition={SPRING_MOBILE}
+                      aria-hidden="true"
+                      className="liquid-glass-pill-active pointer-events-none absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <motion.span
+                    whileTap={{ scale: 0.9 }}
+                    animate={{ scale: active ? 1.08 : 1, y: active ? -1 : 0 }}
+                    transition={SPRING_MOBILE}
+                    className={`relative z-10 flex flex-col items-center transition-colors duration-200 ${
+                      active ? 'text-[#F4F9FC]' : 'text-[#A5BCC8] hover:text-white'
+                    }`}
+                  >
+                    <Icon className="h-4.5 w-4.5" strokeWidth={active ? 2.2 : 1.9} />
+                    <span className="mt-0.5">{tab.label}</span>
+                  </motion.span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      </LayoutGroup>
     </div>
   );
 }
