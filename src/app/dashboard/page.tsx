@@ -8,7 +8,7 @@
 
 import { QrCode } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { MonthlyRotgReportPayload } from '@/app/api/reports/monthly-rotg/route';
 import type { SessionListItem, SessionsListPayload } from '@/app/api/sessions/route';
 import { ListRowsSkeleton, SkeletonBlock } from '@/components/OceanSkeleton';
@@ -30,39 +30,64 @@ export default function DashboardHomePage() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    async function loadHomeData() {
-      try {
-        const [repRes, sessRes] = await Promise.all([
-          fetch('/api/reports/monthly-rotg', { cache: 'no-store' }),
-          fetch('/api/sessions', { cache: 'no-store' }),
-        ]);
-        const repJson = (await repRes.json()) as {
-          success: boolean;
-          data?: MonthlyRotgReportPayload;
-        };
-        const sessJson = (await sessRes.json()) as {
-          success: boolean;
-          data?: SessionsListPayload;
-        };
-        if (!mounted) return;
-        if (repRes.ok && repJson.success && repJson.data) setReport(repJson.data);
-        if (sessRes.ok && sessJson.success && Array.isArray(sessJson.data?.sessions)) {
-          setSessions(sessJson.data.sessions);
-          setCanCreateSession(Boolean(sessJson.data.canCreateSession));
-        }
-      } catch {
-        if (mounted) setErrorMsg('Sebagian data gagal dimuat. Tarik untuk muat ulang.');
-      } finally {
-        if (mounted) setLoading(false);
+  const loadHomeData = useCallback(async (isInitial = false) => {
+    try {
+      const [repRes, sessRes] = await Promise.all([
+        fetch('/api/reports/monthly-rotg', { cache: 'no-store' }),
+        fetch('/api/sessions', { cache: 'no-store' }),
+      ]);
+      const repJson = (await repRes.json()) as {
+        success: boolean;
+        data?: MonthlyRotgReportPayload;
+      };
+      const sessJson = (await sessRes.json()) as {
+        success: boolean;
+        data?: SessionsListPayload;
+      };
+      if (repRes.ok && repJson.success && repJson.data) setReport(repJson.data);
+      if (sessRes.ok && sessJson.success && Array.isArray(sessJson.data?.sessions)) {
+        setSessions(sessJson.data.sessions);
+        setCanCreateSession(Boolean(sessJson.data.canCreateSession));
       }
+      setErrorMsg(null);
+    } catch {
+      if (isInitial) setErrorMsg('Sebagian data gagal dimuat. Tarik untuk muat ulang.');
+    } finally {
+      if (isInitial) setLoading(false);
     }
-    void loadHomeData();
-    return () => {
-      mounted = false;
-    };
   }, []);
+
+  useEffect(() => {
+    void loadHomeData(true);
+
+    const refreshIfVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void loadHomeData(false);
+      }
+    };
+
+    const onSwMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === 'SEWANGI_REFRESH_BADGES') {
+        void loadHomeData(false);
+      }
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', onSwMessage);
+    }
+    window.addEventListener('focus', refreshIfVisible);
+    document.addEventListener('visibilitychange', refreshIfVisible);
+    const interval = window.setInterval(refreshIfVisible, 20_000);
+
+    return () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', onSwMessage);
+      }
+      window.removeEventListener('focus', refreshIfVisible);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+      window.clearInterval(interval);
+    };
+  }, [loadHomeData]);
 
   const openSessions = sessions.filter((s) => s.status !== 'CLOSED').slice(0, 5);
   const myDues = report?.mySummary;
