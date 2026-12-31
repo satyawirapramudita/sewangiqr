@@ -22,6 +22,7 @@ body {
   background-color: #0a161e;
   color: #f4f9fc;
   font-family: var(--font-sans);
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -139,21 +140,9 @@ body {
   background-color: #52202e;
 }
 
-/* Safe area top & bottom padding for internal scrollable main inside locked AppShell */
-.pt-safe-header {
-  padding-top: calc(5.25rem + env(safe-area-inset-top, 0px));
-}
-
+/* Bottom padding helper for non-shell pages */
 .pb-safe-nav {
-  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
-}
-
-.safe-top-bar {
-  top: calc(0.75rem + env(safe-area-inset-top, 0px));
-}
-
-.safe-bottom-bar {
-  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Dark Ocean Shimmer Skeleton (60fps GPU transform-only animation) */

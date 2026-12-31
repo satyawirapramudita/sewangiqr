@@ -117,26 +117,18 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
   }
 
   return (
-    <div className="ocean-backdrop fixed inset-0 overflow-hidden text-[#F4F9FC]">
-      {/* Scrollable Main Content Container — glides underneath locked Header & Footer */}
-      <main
-        ref={mainRef}
-        className="pt-safe-header pb-safe-nav h-full w-full overflow-y-auto overflow-x-hidden overscroll-y-contain md:pb-10"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
-      </main>
-
-      {/* Locked Floating Liquid Glass Top Header — never moves or shifts */}
-      <div className="safe-top-bar pointer-events-none absolute inset-x-0 z-30 px-3 sm:px-6">
-        <header className="liquid-glass-bar pointer-events-auto mx-auto flex w-full max-w-6xl items-center justify-between rounded-full px-3.5 py-2 backdrop-blur-2xl sm:px-5">
-          <div className="flex items-center gap-4">
+    <div className="ocean-backdrop flex h-dvh w-full flex-col overflow-hidden text-[#F4F9FC]">
+      {/* Row 1: Locked Top Header (shrink-0 — never moves or overflows) */}
+      <div className="shrink-0 px-3 pt-3 pb-1 sm:px-6">
+        <header className="liquid-glass-bar mx-auto flex w-full max-w-6xl items-center justify-between gap-2 overflow-hidden rounded-full px-3 py-2 backdrop-blur-2xl sm:px-5">
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
             <Link
               href="/dashboard"
               prefetch={true}
               onClick={() => setPendingHref('/dashboard')}
-              className="flex items-center gap-2.5"
+              className="flex items-center gap-2 sm:gap-2.5"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#4D768A] bg-[#091720] p-0.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#4D768A] bg-[#091720] p-0.5 sm:h-9 sm:w-9">
                 <Image
                   src="/sewangi-logo.png"
                   alt="Logo Sewangi Wanci"
@@ -147,10 +139,12 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
                 />
               </div>
               <div className="leading-tight">
-                <p className="whitespace-nowrap text-sm font-extrabold tracking-tight text-[#F4F9FC]">
+                <p className="whitespace-nowrap text-xs font-extrabold tracking-tight text-[#F4F9FC] sm:text-sm">
                   Sewangi QR
                 </p>
-                <p className="text-[11px] font-medium text-[#A5BCC8]">{profile.division}</p>
+                <p className="max-w-[78px] truncate text-[10px] font-medium text-[#A5BCC8] sm:max-w-none sm:text-[11px]">
+                  {profile.division}
+                </p>
               </div>
             </Link>
 
@@ -199,19 +193,19 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
             </LayoutGroup>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-2">
             <Link
               href="/dashboard/profile"
               prefetch={true}
               onClick={() => setPendingHref('/dashboard/profile')}
               title="Edit Akun Saya"
-              className="rounded-full px-2.5 py-1 text-right transition hover:bg-white/10"
+              className="min-w-0 overflow-hidden rounded-full px-1.5 py-0.5 text-right transition hover:bg-white/10 sm:px-2.5 sm:py-1"
             >
-              <p className="max-w-[115px] truncate text-xs font-bold text-[#F4F9FC] sm:max-w-none">
+              <p className="truncate text-[11px] font-bold text-[#F4F9FC] sm:text-xs">
                 {profile.full_name}
               </p>
               <span
-                className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${roleBadge.className}`}
+                className={`inline-block max-w-full truncate rounded-full border px-2 py-0.5 text-[9px] font-bold sm:text-[10px] ${roleBadge.className}`}
               >
                 {roleBadge.label} • Edit
               </span>
@@ -220,7 +214,7 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="rounded-full border border-[#294959] bg-[#091720]/85 px-3 py-1.5 text-xs font-semibold text-[#C6DCE6] transition hover:bg-[#091720] hover:text-white disabled:opacity-50"
+              className="shrink-0 rounded-full border border-[#294959] bg-[#091720]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#C6DCE6] transition hover:bg-[#091720] hover:text-white disabled:opacity-50 sm:px-3 sm:text-xs"
             >
               {loggingOut ? '...' : 'Keluar'}
             </button>
@@ -228,12 +222,20 @@ export function AppShellNav({ profile, children }: AppShellNavProps) {
         </header>
       </div>
 
-      {/* Locked Floating Liquid Glass Mobile Bottom Dock — never moves, shifts, or clips */}
+      {/* Row 2: Dedicated Scrollable Main Content Container */}
+      <main
+        ref={mainRef}
+        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain"
+      >
+        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5">{children}</div>
+      </main>
+
+      {/* Row 3: Locked Mobile Bottom Dock (shrink-0 — guaranteed centered & never clips) */}
       <LayoutGroup id="mobile-glass-dock">
-        <div className="safe-bottom-bar pointer-events-none absolute inset-x-0 z-40 px-3 md:hidden">
+        <div className="shrink-0 px-3 pt-1.5 pb-3 md:hidden">
           <nav
             aria-label="Navigasi Bawah Mobile"
-            className="liquid-glass-bar pointer-events-auto mx-auto w-full max-w-md rounded-full p-1.5 backdrop-blur-2xl"
+            className="liquid-glass-bar mx-auto w-full max-w-md rounded-full p-1.5 backdrop-blur-2xl"
           >
             <div
               className={`relative grid items-center ${
